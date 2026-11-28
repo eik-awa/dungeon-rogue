@@ -226,6 +226,13 @@ struct GameWebView: UIViewRepresentable {
                     "poisoned": flag("poisoned"),
                     "revived": flag("revived"),
                 ])
+            case "first_death":
+                // 初めての冒険(1回目の死亡)で行けた所。Firebase の「イベント」一覧だけで数えられるよう、
+                // 1章は層ごと(first_death_f01〜f10)、2章からは章ごと(first_death_s02〜s10)に別名で送る。
+                let floor = (body["floor"] as? Int) ?? 0
+                let stage = (body["stage"] as? Int) ?? 0
+                let name = floor <= 10 ? String(format: "first_death_f%02d", max(1, floor)) : String(format: "first_death_s%02d", min(10, max(2, stage)))
+                Analytics.logEvent(name, parameters: ["floor": num("floor", 3)])
             case "boss_kill_stage":
                 // 1〜10層(章)ごとに別名のイベントとして送る。GA4 の「イベント」一覧だけで
                 // 階層別の到達(ボス討伐)回数が表になる(Exploration での内訳集計が不要)。
@@ -312,6 +319,12 @@ struct GameWebView: UIViewRepresentable {
                     "inv_after": (body["invAfter"] as? Int) ?? -1,
                     "applied": (body["applied"] as? Bool) ?? false ? 1 : 0,
                     "resumed": (body["resumed"] as? Bool) ?? false ? 1 : 0,
+                ])
+            case "other_app_open":
+                // ほかのアプリへの送客(設定の一覧・記念イベントの紹介)。どのアプリを、どこから開いたか
+                Analytics.logEvent("other_app_open", parameters: [
+                    "app": str("app"),
+                    "from": str("from"),
                 ])
             default:
                 break  // app_hidden など記録不要のもの

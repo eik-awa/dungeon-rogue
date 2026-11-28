@@ -1,4 +1,4 @@
-// ランキング50位突破記念の祠イベントは JST 11/20 0:00 〜 11/27 23:30。
+// 新作『深海戦航』配信記念の祠イベントは JST 12/1 0:00 〜 12/8 23:30。
 // 開始前・23:31 以降は祠の入口が出ず、開始ちょうどと最終日 23:29 は挑戦できる。
 const { makeDriver, skipIfEventDisabled } = require('./drive');
 skipIfEventDisabled();
@@ -31,19 +31,20 @@ async function main() {
   let ok = true;
   const check = (label, cond) => { console.log(`${cond ? 'ok  ' : 'FAIL'} ${label}`); if (!cond) ok = false; };
 
-  const before = await view(at('2026-11-19T23:59:00'));
-  check('11/19 23:59 は未開催(祠の入口が出ない)', !before.entry && !before.challenge);
+  const before = await view(at('2026-11-30T23:59:00'));
+  check('11/30 23:59 は未開催(祠の入口が出ない)', !before.entry && !before.challenge);
 
-  const start = await view(at('2026-11-20T00:00:00'));
-  check('11/20 0:00 ちょうどから挑戦可', start.challenge);
-  check('見出しがランキング記念', start.text.includes('カテゴリ別ランキング 50位突破記念'));
-  check('期間表示に 11.27 23:30', start.text.includes('11.27 23:30'));
+  const start = await view(at('2026-12-01T00:00:00'));
+  check('12/1 0:00 ちょうどから挑戦可', start.challenge);
+  check('見出しが深海戦航の配信記念', start.text.includes('新作『深海戦航』配信記念'));
+  check('記念の新作(深海戦航)の紹介が出る', start.text.includes('深海戦航') && start.text.includes('ローグライクRPG'));
+  check('期間表示に 12.08 23:30', start.text.includes('12.08 23:30'));
 
-  const last = await view(at('2026-11-27T23:29:00'));
-  check('11/27 23:29 はまだ挑戦可', last.challenge);
+  const last = await view(at('2026-12-08T23:29:00'));
+  check('12/8 23:29 はまだ挑戦可', last.challenge);
 
-  const end = await view(at('2026-11-27T23:31:00'));
-  check('11/27 23:31 は終了(祠の入口が出ない)', !end.entry && !end.challenge);
+  const end = await view(at('2026-12-08T23:31:00'));
+  check('12/8 23:31 は終了(祠の入口が出ない)', !end.entry && !end.challenge);
 
   console.log(ok ? 'PASS' : 'FAIL');
   process.exit(ok ? 0 : 1);
