@@ -47,7 +47,6 @@ const OTHER_APPS = [
     icon: "data:image/jpeg;base64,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" },
 ];
 const appStoreUrlOf = (app) => `https://apps.apple.com/jp/app/id${app.id}`;
-const FEATURED_APP = OTHER_APPS.find((a) => a.slug === "deep-sea");
 // ほかのアプリを App Store で開く。どこから開いたか(settings / event)を計測に送る
 function openOtherApp(app, from, openURL) {
   try { window.webkit?.messageHandlers?.progress?.postMessage({ event: "other_app_open", app: app.slug, from }); } catch {}
@@ -1035,44 +1034,104 @@ const consumeRushAttempt = (meta) => {
 };
 
 /* ------------------------------------------------------------
-   宝樹の祠 — 1日1回のデイリーイベント(本編の攻略とは別枠で並行)
+   宝樹の祠 — いつでも開いている祠。朝・昼・夜の時間帯ごとに1回ずつ挑戦できる(本編の攻略とは別枠で並行)
+   決まった期間だけ、祠の名前と説明を変える(EVENT_PERIODS)。報酬と広告(1日5回の共通枠)は変えない。
    時刻改ざんはソフト方式で防ぐ: これまで観測した最大時刻(eventSeenMax)より
    端末時計が前に戻ったら、本来の時刻に追いつくまで挑戦させない(ペナルティなし)。
 ------------------------------------------------------------ */
 const EVENT_JST_OFFSET = 9 * 3600_000;        // 日付境界は JST 固定(端末TZに依存させない)
 const EVENT_CLOCK_SKEW = 120_000;             // NTP 揺らぎの許容(2分)
 const EVENT_TURNS = 3;                         // 金枝の古精が留まるターン数
-// 新作『深海戦航』配信記念 — 期間限定(JST。12/1 0:00 〜 12/8 23:30)。次回開催時はこの2つと EVENT_NAME を更新する。
-const EVENT_START_AT = "2026-12-01T00:00:00+09:00";
-const EVENT_END_AT   = "2026-12-08T23:30:00+09:00";
-const EVENT_NAME = "新作『深海戦航』配信記念";
-const EVENT_START_MS = Date.parse(EVENT_START_AT);
-const EVENT_END_MS   = Date.parse(EVENT_END_AT);
-// 表示用(JST の月.日 と終了時刻)
-const EVENT_START_LABEL = EVENT_START_AT.slice(5, 10).replace("-", ".");
-const EVENT_END_LABEL   = EVENT_END_AT.slice(5, 10).replace("-", ".") + " " + EVENT_END_AT.slice(11, 16);
-// このイベントを一旦無効化する(バナー・古精の出現とも止まる)。再開する時は true に戻し、
-// 上の EVENT_START_AT/EVENT_END_AT を次回開催の期間に更新する。
+// 時間帯(JST)。from〜to 時。夜は翌朝5時まで(0〜5時は前の日の夜として数える)。
+const SHRINE_SLOTS = [
+  { id: "morning", label: "朝", from: 5, to: 11 },
+  { id: "noon",    label: "昼", from: 11, to: 17 },
+  { id: "night",   label: "夜", from: 17, to: 29 },
+];
+const SHRINE_DAY_START_H = 5; // 時間帯の1日は朝5時に始まる
+const shrineSlotAt = (t) => {
+  const shifted = t + EVENT_JST_OFFSET - SHRINE_DAY_START_H * 3600_000;
+  const day = new Date(shifted).toISOString().slice(0, 10);
+  const h = new Date(shifted).getUTCHours() + SHRINE_DAY_START_H; // 5〜28
+  const idx = SHRINE_SLOTS.findIndex((x) => h >= x.from && h < x.to);
+  const slot = SHRINE_SLOTS[idx];
+  return { slot, next: SHRINE_SLOTS[(idx + 1) % SHRINE_SLOTS.length], key: `${day}#${slot.id}` };
+};
+const slotHourLabel = (h) => `${h >= 24 ? "翌" : ""}${h % 24}:00`;
+const slotRangeLabel = (x) => `${slotHourLabel(x.from)}〜${slotHourLabel(x.to)}`;
+// 今日(朝5時に始まる1日)の時間表。過ぎた時間帯 / いまの時間帯 / これからの時間帯
+function shrineTimetable(est) {
+  const cur = SHRINE_SLOTS.indexOf(est.slot);
+  return SHRINE_SLOTS.map((x, i) => ({
+    ...x,
+    state: i < cur ? "past" : i > cur ? "later" : est.claimedSlot ? "done" : est.clockBack ? "wait" : "now",
+  }));
+}
+// いつもの祠(下の期間の外)
+const SHRINE_DEFAULT = {
+  name: null, named: false, featuredApp: null, featuredNote: null,
+};
+// 名前を変える期間の一覧(JST。古い順)。start 〜 last の日(last の日の終わりまで)。次の期間はここに1件足す。
+//   name: 見出し / featured: 紹介するほかのアプリの slug(なければ null) / featuredNote: 紹介の一言
+const EVENT_PERIODS = [
+  { start: "2026-12-11", last: "2026-12-17", name: "新作『深海戦航』配信記念",
+    featured: "deep-sea", featuredNote: "記念の新作。隊を組んで深海の底へ潜る" },
+  { start: "2026-12-25", last: "2027-01-03", name: "年末年始の祠開き",
+    featured: null, featuredNote: null },
+].map((p) => ({
+  ...p,
+  named: true,
+  startMs: Date.parse(`${p.start}T00:00:00+09:00`),
+  endMs: Date.parse(`${p.last}T00:00:00+09:00`) + 86400_000, // この時刻より前まで
+  // 表示用(JST の月.日)
+  startLabel: p.start.slice(5).replace("-", "."),
+  endLabel: p.last.slice(5).replace("-", "."),
+  featuredApp: p.featured ? OTHER_APPS.find((a) => a.slug === p.featured) || null : null,
+}));
+const eventPeriodAt = (now) => EVENT_PERIODS.find((p) => now >= p.startMs && now < p.endMs) || SHRINE_DEFAULT;
+// このイベントを一旦無効化する(バナー・古精の出現とも止まる)。再開する時は true に戻す。
 const EVENT_ENABLED = true;
 const eventJstDay = (t) => new Date(t + EVENT_JST_OFFSET).toISOString().slice(0, 10);
+// デバッグ端末の「イベントの確認」で、指定した時刻として祠を見せる(null ならいまの時刻)。
+// 時刻の巻き戻し検知(eventSeenMax)は本当の時刻のまま記録するので、確認をやめたあとの遊びには響かない。
+let eventPreviewAt = null;
+const setEventPreviewAt = (t) => { eventPreviewAt = t; };
 function eventStatus(meta) {
-  const now = Date.now();
+  const now = eventPreviewAt ?? Date.now();
   const seenMax = meta?.eventSeenMax || 0;
-  const clockBack = now < seenMax - EVENT_CLOCK_SKEW;
-  const today = eventJstDay(now);
-  const beforePeriod = now < EVENT_START_MS;
-  const afterPeriod = now > EVENT_END_MS;
-  const withinPeriod = EVENT_ENABLED && !beforePeriod && !afterPeriod;
+  const clockBack = eventPreviewAt == null && now < seenMax - EVENT_CLOCK_SKEW;
+  const { slot, next, key } = shrineSlotAt(now);
+  const period = eventPeriodAt(now);
+  // meta.eventDay には、最後に挑戦した時間帯("2026-12-01#morning")を入れる。
+  // 旧版は日付だけ("2026-12-01")なので、どの時間帯とも一致せず、更新直後は挑戦できる。
+  const claimedSlot = meta?.eventDay === key;
   return {
-    now, today, clockBack, withinPeriod, beforePeriod, afterPeriod,
-    claimedToday: meta?.eventDay === today,
-    available: withinPeriod && !clockBack && meta?.eventDay !== today,
+    now, clockBack, period, slot, next, slotKey: key,
+    withinPeriod: EVENT_ENABLED,
+    claimedSlot,
+    available: EVENT_ENABLED && !clockBack && !claimedSlot,
   };
 }
 // 観測した最大時刻を前進させる(巻き戻し検知の基準を更新)
 const touchEventSeen = (meta) => ({ ...meta, eventSeenMax: Math.max(meta?.eventSeenMax || 0, Date.now()) });
-// 当日の挑戦を確定する
-const commitEventDay = (meta) => ({ ...touchEventSeen(meta), eventDay: eventJstDay(Date.now()) });
+// いまの時間帯の挑戦を確定する
+const commitEventDay = (meta) => ({ ...touchEventSeen(meta), eventDay: shrineSlotAt(eventPreviewAt ?? Date.now()).key });
+// デバッグ: 確かめられる祠の一覧。いつもの祠の朝・昼・夜と、名前を変える期間(それぞれ初日の朝)
+function debugShrinePreviews() {
+  const jstAt = (day, h) => Date.parse(`${day}T${String(h).padStart(2, "0")}:00:00+09:00`);
+  // 名前の付いた期間に入っていない、今日以降の最初の日
+  let day = eventJstDay(Date.now());
+  for (let i = 0; i < 400 && eventPeriodAt(jstAt(day, 12)).named; i++) day = eventJstDay(jstAt(day, 12) + 86400_000);
+  const plain = SHRINE_SLOTS.map((x) => ({
+    key: `plain-${x.id}`, at: jstAt(day, x.from + 3),
+    title: `いつもの祠(${x.label})`, sub: `${day.slice(5).replace("-", ".")} ${slotHourLabel(x.from + 3)}`,
+  }));
+  const named = EVENT_PERIODS.map((p) => ({
+    key: p.start, at: jstAt(p.start, 8),
+    title: p.name, sub: `${p.startLabel}〜${p.endLabel}`,
+  }));
+  return [...plain, ...named];
+}
 
 /* ------------------------------------------------------------
    スキルツリー定義 (宝樹の雫=精の結晶で解放する永続スキル)
@@ -1526,6 +1585,10 @@ const CSS = `
 * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
 html, body { color: var(--paper); font-family: var(--font-body); }
 .kw-root {
+  /* 日本語は文節の切れ目(usePhraseBreaks が入れる U+200B)と句読点・空白でだけ折り返す。
+     収まらない長い語だけは、はみ出さないように折り返す。
+     text-wrap: pretty は使わない(幅を中身に合わせる箱で、1行に入る文まで折り返してしまうため) */
+  word-break: keep-all; overflow-wrap: break-word; line-break: strict;
   height: 100vh; height: 100dvh; width: 100%;
   background: var(--ink);
   color: var(--paper);
@@ -1660,7 +1723,7 @@ html, body { color: var(--paper); font-family: var(--font-body); }
 .kw-wcard.selected { box-shadow: 0 0 0 1.5px var(--hotaru), 0 6px 20px rgba(0,0,0,.45); transform: translateY(-3px); }
 .kw-wcard.empty { opacity: .5; border-style: dashed; cursor: default; }
 .kw-wcard .kw-wtype { font-size: 12px; font-weight: 700; line-height: 1; color: var(--mist); }
-.kw-wcard .kw-wench { position: absolute; left: 5px; top: 3px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.8)); }
+.kw-wcard .kw-wench { position: absolute; left: 5px; top: 4px; display: flex; flex-direction: row; align-items: center; gap: 3px; white-space: nowrap; filter: drop-shadow(0 1px 2px rgba(0,0,0,.8)); }
 .kw-wcard .kw-wcd { position: absolute; right: 4px; top: 2px; font-family: var(--font-display); font-size: 16px; font-weight: 800; color: var(--paper); text-shadow: 0 1px 4px rgba(0,0,0,.8); }
 .kw-wcard .kw-watk { font-family: var(--font-display); font-size: 11px; font-weight: 800; color: var(--paper); margin-left: 3px; }
 .kw-quick { display: flex; justify-content: center; gap: 6px; margin-top: 8px; flex-shrink: 0; }
@@ -2641,7 +2704,7 @@ function OtherAppCard({ app, from, openURL }) {
 
 function SettingsOverlay({ onClose, bgmVolume, seVolume, changeBgmVolume, changeSeVolume,
                            sleepDisabled, toggleSleep, openURL, manageConsent, consentApplicable, cssClass,
-                           meta, toggleMetaFlag }) {
+                           meta, toggleMetaFlag, debugDevice, debugReview, debugResetReview, eventPreview, previewEvent }) {
   const rowStyle = { display: "flex", justifyContent: "space-between", alignItems: "center",
                      padding: "8px 0", fontSize: 13, color: "var(--mist)", borderBottom: "1px solid rgba(157,180,166,.08)" };
   const sectionLabel = { fontSize: 11.5, letterSpacing: ".3em", color: "var(--mist)", marginBottom: 10, marginTop: 4 };
@@ -2775,6 +2838,59 @@ function SettingsOverlay({ onClose, bgmVolume, seVolume, changeBgmVolume, change
             </div>
           )}
         </div>
+
+        {/* 確認用の画面(デバッグ端末だけに出す「デバッグ」の欄: レビュー依頼・祠の確認)。確認が済んだのでコメントアウト中。
+            使うときは、この下のコメントを外す。
+        {debugDevice && (
+          <div className="kw-debug-section" style={{ marginTop: 24, borderTop: "1px solid rgba(157,180,166,.1)", paddingTop: 16 }}>
+            <div style={sectionLabel}>デバッグ</div>
+            <div style={rowStyle}>
+              <span style={{ letterSpacing: ".05em", lineHeight: 1.6 }}>
+                レビュー依頼の画面
+                <br />
+                <span style={{ fontSize: 11, color: "var(--mist)" }}>頼んだ場面: {(meta?.reviewAskedStages || []).length ? meta.reviewAskedStages.map((n) => (n === 10 ? "全章踏破" : `${n}章`)).join("・") : "なし"}</span>
+              </span>
+              <button className="kw-btn ghost" style={{ padding: "4px 14px", fontSize: 12, flexShrink: 0 }}
+                onClick={() => { onClose(); setTimeout(() => debugReview?.(), 250); }}>
+                出す
+              </button>
+            </div>
+            <div style={rowStyle}>
+              <span style={{ letterSpacing: ".05em" }}>頼んだ記録を消す</span>
+              <button className="kw-btn ghost" style={{ padding: "4px 14px", fontSize: 12, flexShrink: 0 }}
+                onClick={() => debugResetReview?.()}>
+                消す
+              </button>
+            </div>
+            <div style={{ fontSize: 12, color: "var(--mist)", margin: "12px 0 4px" }}>祠の確認(その日時として表示します)</div>
+            {debugShrinePreviews().map((x) => {
+              const on = eventPreview === x.at;
+              return (
+                <div key={x.key} className="kw-debug-event" style={rowStyle}>
+                  <span style={{ letterSpacing: ".05em", lineHeight: 1.6 }}>
+                    {x.title}
+                    <br />
+                    <span style={{ fontSize: 11, color: "var(--mist)" }}>{x.sub}</span>
+                  </span>
+                  <button className="kw-btn ghost" style={{ padding: "4px 14px", fontSize: 12, flexShrink: 0, ...(on ? { color: "var(--hotaru)", borderColor: "var(--hotaru)" } : {}) }}
+                    onClick={() => { previewEvent?.(x.at); onClose(); }}>
+                    {on ? "確認中" : "見る"}
+                  </button>
+                </div>
+              );
+            })}
+            {eventPreview != null && (
+              <div style={{ ...rowStyle, borderBottom: "none" }}>
+                <span style={{ letterSpacing: ".05em" }}>いまの日付に戻す</span>
+                <button className="kw-btn ghost" style={{ padding: "4px 14px", fontSize: 12, flexShrink: 0 }}
+                  onClick={() => previewEvent?.(null)}>
+                  戻す
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+        */}
 
         <div className="kw-actions" style={{ justifyContent: "center", marginTop: 24 }}>
           <button className="kw-btn ghost" style={{ padding: "10px 30px" }} onClick={onClose}>閉じる</button>
@@ -3326,6 +3442,75 @@ function BestiaryOverlay({ meta, onClose }) {
   );
 }
 
+/* ------------------------------------------------------------
+   日本語の改行位置 — 文節の切れ目でだけ改行する(iPhone 17 の画面幅を基準に確認)
+   BudouX(Google、Apache License 2.0、https://github.com/google/budoux)の日本語モデルと
+   判定の計算を写したもの。画面の文字の文節の切れ目にゼロ幅スペース(U+200B)を入れ、
+   CSS(.kw-root の word-break: keep-all)で、そこと句読点・空白だけで折り返すようにする。
+   試験の環境(jsdom)では動かさない(画面の文字をそのまま比べる試験があるため)。
+------------------------------------------------------------ */
+const PHRASE_MODEL_JA = new Map(Object.entries({"UW3":{"。":6699,"に":3897,"、":4784,"の":3706,"が":4162,"を":5769,"は":4221,"と":2900,"る":2971,"く":2902,"も":3155,"う":2242,"て":2447,"で":3372,"た":2217,"い":1855,"な":2357,"っ":-1853,"方":2814,"ら":1353,"ん":967,"ば":1790,"］":2166,"か":1899,"，":3358,"り":1013,"！":3252,"ー":-102,"や":2149,"？":3703,"．":2093,"・":1074,"…":2428,"部":1732,"ど":992,"ご":-2327,"）":2573,"ッ":-2137,"☆":2675,"お":-1495,"上":428,"以":-1870,"つ":1078,"」":1608,"♪":2714,"電":-1669,"ク":335,"だ":866,"へ":2073,"ろ":1142,"笑":2335,"ず":1456,"面":475,"び":514,"あ":1179,"今":1080,"ぐ":2053,"分":1111,"感":1389,"大":-1134,"京":-1396,"中":998,"人":486,"場":-794,"イ":-568,"す":938,"さ":-599,"ま":-370,"利":-681,"間":752,"０":-870,"ぁ":1322,"フ":-1285,"ン":-284,"「":-1434,"当":-337,"き":530,"日":713,"ス":-901,"ゃ":1112,"後":1224,"々":1435,"シ":-1196,"度":982,"観":-976,"食":-517,"行":-725,"ド":-995,"リ":-636,"え":728,"空":902,"夜":1480,"ア":-700,"』":1404,"１":-550,"体":1000,"秋":1464,"入":-819,"プ":-718,"昔":1287,"［":-960,"題":1113,"能":-710,"皆":1294,"む":920,"学":-552,"態":-749,"月":584,"係":701,"変":328,"超":976,"ぶ":672,"然":515,"〜":489,"れ":295,"由":680,"段":13,"非":768,"光":-218,"意":-477,"ぞ":825,"年":344,"べ":-711,"機":-463,"言":-419,"ち":363,"気":130,"み":275,"ｏ":-520,"＞":588,"し":181,"け":159,"移":-635,"見":160,"ズ":304,"自":-352,"果":767,"番":252,"色":469,"　":257,"ぱ":454,"出":-160,"屋":338,"カ":-102,"メ":-136,"指":-240,"店":203,"一":-50,"別":285,"頭":486,"朝":270,"想":398,"味":101,"生":-160,"語":159,"”":215,"着":-149,"所":189,"：":94,"神":-111,"応":149,"程":145,"不":-93,"料":-76,"寺":50,"水":54,"レ":-54,"パ":-29,"サ":33,"グ":12,"有":-16},"UW4":{"。":-7440,"の":-4018,"が":-3577,"に":-4299,"て":-3839,"る":-5462,"、":-7452,"は":-3332,"っ":-4313,"で":-3120,"を":-4861,"う":-2446,"と":-2917,"り":-4081,"ま":-1296,"た":-1675,"あ":501,"れ":-4326,"な":-1928,"そ":456,"く":-2884,"か":-2662,"ら":-4391,"ご":591,"し":-1725,"こ":-517,"だ":-2037,"き":-2074,"い":-1531,"ん":-3821,"ー":-2899,"も":-2746,"み":-1111,"食":652,"行":411,"思":1386,"す":-1159,"空":2526,"大":788,"」":-5393,"じ":-2352,"や":-1257,"け":-3441,"め":-1867,"さ":-1716,"よ":-643,"「":2301,"表":1003,"日":695,"広":1811,"場":333,"一":576,"時":564,"ち":-1762,"冷":2351,"京":614,"，":-4205,"わ":-1624,"人":512,"私":1957,"！":-4469,"え":-1844,"ッ":-2189,"当":384,"・":-677,"ン":-2078,"１":710,"方":-816,"べ":-2964,"手":270,"来":430,"ろ":-2793,"せ":-1498,"ル":-1178,"ば":-2432,"つ":-1195,"使":1131,"（":2399,"持":180,"…":-2208,"ゆ":-2265,"？":-3412,"）":-4207,"ぶ":-2267,"何":1291,"彼":1247,"び":-1619,"笑":-3444,"本":-1249,"ど":-697,"［":1760,"．":-2874,"言":227,"お":820,"ず":-1966,"イ":-507,"今":1002,"ゃ":-2441,"見":386,"自":792,"２":533,"最":1072,"用":-716,"帯":-1138,"間":-393,"携":441,"多":1062,"リ":-707,"能":-1270,"』":-3209,"］":-1427,"気":235,"入":412,"有":744,"ね":-1659,"白":451,"ぁ":-1501,"ぎ":-1428,"中":34,"ひ":1076,"遊":1409,"”":-817,"風":673,"コ":344,"ょ":-1527,"水":286,"情":-375,"０":-374,"む":-1261,"合":-948,"公":724,"ぼ":-949,"♪":-1513,"小":736,"僕":856,"☆":-1296,"〜":-1156,"ド":-76,"楽":308,"全":475,"書":411,"ス":-218,"二":481,"態":-582,"少":436,"不":505,"返":-347,"定":-356,"ぜ":-907,"高":229,"特":623,"祭":413,"他":368,"づ":-776,"目":117,"ぞ":-935,"話":316,"子":-233,"ぐ":-840,"年":-625,"３":22,"道":181,"的":-500,"ｏ":-489,"実":368,"買":366,"無":192,"街":443,"東":470,"物":-204,"ュ":-434,"ほ":-176,"込":-568,"甘":383,"タ":-212,"換":-278,"現":191,"新":150,"夏":403,"フ":-157,"ト":-148,"げ":-455,"ざ":-327,"デ":174,"券":-471,"感":28,"秋":307,"難":179,"外":153,"へ":-247,"ョ":-156,"流":254,"舞":138,"サ":75,"前":-75,"店":101,"押":264,"開":61,"　":-148,"＾":-256,"度":-125,"５":52,"々":-142,"写":159,"回":-154,"ラ":-56,"関":-145,"安":63,"相":54,"参":45,"百":45,"取":-45,"ム":-41,"屋":-8,"通":-8,"勝":4,"美":4},"UW5":{"。":-2177,"で":-955,"す":-681,"、":-1011,"な":-608,"ま":-353,"て":169,"っ":964,"る":175,"は":-874,"き":1177,"し":-394,"お":345,"を":-674,"く":287,"こ":500,"じ":886,"に":-612,"そ":-421,"能":219,"わ":710,"べ":1871,"え":637,"ん":1001,"あ":-271,"た":198,"み":293,"い":345,"・":-1082,"と":-617,"よ":-587,"の":-641,"ろ":-360,"上":-1087,"か":210,"だ":-338,"め":851,"帯":303,"れ":495,"ざ":1494,"ら":222,"ず":1173,"さ":-327,"つ":1091,"ル":-472,"面":776,"」":-1068,"電":-285,"ぼ":1415,"日":342,"が":-272,"び":826,"せ":-303,"思":-891,"ち":572,"冷":1123,"り":409,"年":876,"使":-1390,"利":365,"葉":791,"！":-384,"］":-470,"合":255,"ぶ":15,"券":-1133,"意":708,"ぐ":159,"バ":-254,"も":-93,"う":325,"入":-341,"移":-571,"ト":-313,"体":-1085,"当":401,"々":505,"分":173,"イ":171,"見":-272,"来":-122,"料":579,"寺":-461,"ぎ":348,"手":179,"続":-872,"む":458,"通":-209,"．":-184,"タ":244,"行":-180,"？":-192,"水":-154,"先":-562,"都":40,"一":-151,"ど":-41,"ば":209,"ア":-123,"学":49,"最":-116,"降":104,"ｏ":95,"へ":-146,"何":-176,"効":111,"ン":-30,"ょ":90,"ー":4,"　":-135,"（":-67,"種":42,"７":-101,"的":-54,"成":46,"ラ":29,"Ｎ":104,"１":-29,"有":-37,"中":8,"場":4},"UW2":{"。":-1401,"、":-1370,"を":-2403,"に":-1207,"が":-653,"は":-1010,"か":18,"れ":5,"っ":269,"以":2215,"て":-985,"う":-489,"全":1762,"の":-695,"そ":-534,"で":-810,"だ":523,"ゆ":1668,"さ":922,"く":-812,"め":81,"と":-751,"も":-813,"あ":-233,"一":1197,"し":-49,"ん":344,"お":-711,"食":981,"ご":-682,"き":-556,"毎":1671,"結":1952,"彼":754,"少":676,"最":445,"ほ":1001,"わ":-118,"舞":2257,"上":-421,"よ":577,"同":567,"り":-479,"機":1341,"人":201,"意":531,"な":-492,"「":-482,"ば":-464,"関":745,"京":-377,"本":694,"い":-79,"大":266,"目":-1004,"多":387,"着":-477,"つ":-423,"ケ":-246,"振":-1313,"ゃ":283,"題":848,"手":663,"ひ":-1353,"容":956,"水":335,"我":-1421,"る":-207,"裏":-1437,"ー":274,"ぜ":567,"ぱ":396,"名":341,"フ":-264,"寺":-551,"葉":787,"ま":-173,"夕":826,"ぶ":435,"絶":1181,"高":498,"今":276,"友":494,"ら":-91,"ン":167,"た":-109,"み":-123,"料":70,"イ":-122,"電":315,"冷":-664,"打":557,"メ":-47,"世":-793,"パ":289,"女":-487,"ｒ":990,"プ":-195,"取":-360,"＾":149,"場":190,"こ":161,"，":-306,"落":-499,"選":313,"知":-361,"極":748,"入":-160,"良":183,"ラ":-210,"ス":54,"遊":-310,"用":-161,"式":93,"々":80,"車":124,"立":-292,"下":154,"ル":31,"甘":227,"実":97,"重":159,"乗":-115,"当":94,"：":106,"］":-50,"Ｈ":-84,"的":42,"相":75,"三":58,"け":16,"格":130,"正":100,"［":-16,"日":-25,"公":-33,"４":20,"ィ":-12,"ろ":-4},"UW6":{"が":320,"。":-307,"て":-16,"で":219,"は":307,"し":581,"入":621,"ど":828,"あ":-496,"空":1589,"な":218,"す":-90,"だ":95,"め":1415,"券":1711,"さ":555,"ご":-283,"の":85,"性":2064,"う":35,"や":819,"り":578,"場":-864,"に":245,"つ":506,"ろ":352,"き":-17,"っ":301,"る":71,"か":231,"い":365,"ら":65,"そ":-101,"ば":527,"け":-213,"ー":-66,"ん":324,"彼":-1272,"ク":-346,"ル":207,"０":626,"く":240,"、":180,"食":-284,"遊":-906,"寺":611,"・":-639,"：":1217,"言":-361,"ゆ":755,"態":221,"込":679,"を":85,"的":479,"可":567,"タ":380,"気":415,"思":-111,"ぱ":813,"ま":170,"メ":239,"お":-18,"ピ":780,"カ":292,"送":-896,"来":-261,"過":846,"イ":-244,"効":-725,"シ":-130,"ケ":-388,"ず":-403,"ぶ":-248,"焼":643,"れ":119,"広":-150,"機":216,"わ":60,"ン":-64,"方":-235,"１":33,"こ":41,"店":164,"印":360,"び":129,"回":-94,"ぎ":280,"不":204,"も":-18,"自":123,"む":168,"パ":-112,"周":275,"出":68,"参":114,"神":33,"着":-20,"間":-4,"練":8,"ゃ":-4},"UW1":{"は":-273,"う":275,"ま":128,"お":922,"ご":890,"と":165,"が":-385,"る":-34,"せ":210,"い":-91,"ん":289,"あ":-230,"で":-127,"学":209,"り":-102,"浮":1464,"に":-344,"甘":-1424,"つ":241,"バ":511,"な":-220,"て":60,"水":1969,"、":-26,"電":127,"当":-1038,"ふ":1899,"ら":72,"れ":-44,"携":-86,"を":-176,"そ":137,"っ":194,"ろ":303,"［":-601,"ー":113,"か":-110,"間":572,"ち":285,"ゆ":-428,"し":-30,"外":301,"フ":-155,"も":-96,"０":275,"空":-524,"ス":-251,"く":134,"自":412,"す":151,"用":599,"さ":-164,"チ":183,"ケ":-196,"入":266,"ツ":134,"困":574,"利":-371,"生":254,"機":318,"安":-400,"画":-53,"庭":619,"イ":211,"３":-258,"メ":96,"面":-306,"何":173,"こ":64,"問":588,"方":124,"白":-248,"じ":-49,"社":225,"様":365,"田":137,"国":-382,"込":42,"の":-31,"高":170,"。":-17,"ッ":117,"だ":63,"新":178,"．":-72,"ラ":92,"使":-79,"見":76,"？":113,"振":209,"！":65,"撮":-182,"券":79,"ざ":120,"周":137,"長":144,"や":-42,"山":114,"パ":63,"好":50,"ペ":126,"着":-16,"め":-12,"み":-8,"個":-79,"上":12,"え":-8,"連":-29,"ボ":16},"BW2":{"たと":1475,"とお":-3875,"とい":274,"うや":-2003,"ない":-2999,"のみ":-2622,"てい":-1296,"であ":-3302,"のよ":-838,"です":-3035,"たま":-2116,"いた":-1737,"の機":-2082,"ので":-921,"でき":-2119,"には":-1012,"にも":-1213,"はじ":-2465,"、そ":-1810,"がと":-1022,"くな":-1771,"でも":-1689,"はな":-331,"のは":-1100,"ると":-643,"てお":-2518,"など":-1807,"帯電":-1351,"でし":-1856,"、と":-558,"また":-2737,"ただ":-2687,"くし":-1520,"るよ":-944,"いも":709,"もあ":-935,"りも":-1014,"てあ":-2039,"たい":-1183,"てみ":-1524,"そこ":-652,"もし":-490,"てく":-1248,"ども":-675,"うど":-1684,"の前":-820,"のだ":-873,"なく":-956,"にな":-362,"人が":1674,"んど":-722,"もの":-753,"いま":-421,"と思":545,"れた":-890,"はい":-770,"すご":-1196,"くだ":-1043,"・・":-1221,"てき":-1069,"がっ":-1494,"はあ":-1185,"では":-1027,"いつ":-659,"とな":159,"時間":-681,"がし":280,"にし":-458,"うま":-1227,"たち":-851,"のお":458,"ばい":-968,"、な":-145,"た時":421,"のも":-489,"とか":-782,"らな":-64,"なか":-299,"のか":-278,"でな":-1003,"たも":318,"とこ":-337,"もな":-157,"した":-402,"もつ":-433,"いい":-357,"ード":-523,"とき":-230,"もち":-157,"たよ":-393,"はで":41,"とも":-359,"いし":-401,"いよ":-494,"はず":-333,"やす":-524,"と同":-442,"よう":-175,"いな":-144,"ーな":476,"るの":-197,"しい":-297,"、１":-643,"ても":-151,"りな":191,"がよ":195,"の１":-539,"うか":-137,"、清":-374,"今日":-360,"とす":-127,"つの":186,"］京":-152,"うい":-93,"のが":-101,"い人":80,"けど":-126,"ーで":83,"がち":62,"の方":96,"らい":-54,"でい":-33,"てた":-37,"どこ":-20},"BW1":{"のみ":3058,"以上":1223,"まま":2830,"から":1723,"たま":2162,"れた":1494,"白い":3534,"ちが":-2703,"めて":969,"ない":1045,"その":-1066,"では":-518,"った":166,"たと":-948,"こと":-1455,"くれ":922,"とか":1688,"るの":-1593,"うな":513,"たの":-1543,"のは":1277,"より":1376,"でも":667,"とが":-1393,"しい":917,"かも":-1290,"ック":631,"よう":-1620,"んな":471,"とう":1085,"。・":2456,"たら":949,"気に":-70,"ても":623,"利用":1018,"最近":1515,"がと":-1545,"この":-1039,"にも":816,"もつ":1694,"が、":1178,"れて":-1090,"りが":-96,"りと":1198,"んで":-325,"まだ":1343,"には":588,"もう":1414,"少し":1375,"とき":1349,"こそ":1413,"りも":1231,"れば":936,"けど":1014,"同じ":1427,"ると":202,"た．":1736,"まり":1018,"いう":138,"は、":436,"とい":-725,"い、":-329,"なら":1251,"思い":-1273,"て、":702,"ある":141,"って":-196,"で、":572,"なぜ":1571,"りに":356,"りの":-399,"まる":-429,"れる":350,"たい":242,"それ":293,"もし":1050,"の間":1155,"など":1137,"いの":-369,"うや":-1096,"だけ":391,"てい":-522,"とで":941,"くて":680,"んだ":515,"ケー":-781,"いで":-844,"普段":655,"のも":725,"思う":57,"えば":791,"きな":687,"に感":-579,"いた":310,"、と":310,"もの":-538,"ただ":398,"のが":482,"てる":372,"大変":401,"の後":753,"る人":626,"しか":96,"でき":-364,"るで":252,"まぁ":444,"使い":-715,"こう":-591,"かな":-137,"買い":-698,"！！":322,"める":-429,"に、":564,"０円":304,"、今":302,"ージ":789,"する":-159,"友達":625,"クル":437,"るに":-442,"やら":416,"。あ":-619,"きり":449,"と、":245,"の上":589,"ため":524,"まで":160,"か、":-255,"うち":218,"なく":149,"来て":386,"きた":236,"べき":424,"じて":254,"ぱり":342,"んど":-303,"・・":237,"だな":-302,"ろう":-315,"現在":281,"。３":274,"お店":199,"てた":147,"すら":190,"いも":-216,"にか":180,"いな":-98,"気が":115,"たり":102,"わら":-71,"実際":83,"とに":-20,"も、":29,"くさ":-24,"国人":24,"うか":12,"は１":37,"とは":-4},"BW3":{"うま":4971,"もの":3479,"あり":1053,"いた":712,"よう":-404,"いう":719,"上が":1571,"ます":-943,"はじ":3173,"とう":-693,"たま":1383,"ちが":1979,"いい":1237,"おり":-2875,"のみ":3096,"可能":402,"ちゃ":-1016,"こと":899,"そこ":647,"でも":1643,"その":1844,"なっ":-512,"とい":-1257,"ある":-339,"この":1656,"とき":1917,"そう":-1050,"手に":1242,"から":-1223,"持っ":1098,"でき":980,"かけ":2909,"とて":2245,"なる":481,"はし":3011,"ちょ":1986,"して":278,"とお":678,"もら":2538,"メー":364,"ころ":-190,"そし":-184,"かか":1752,"もう":2306,"どん":-397,"・・":-1499,"より":-1463,"しま":-93,"とも":1038,"めて":-1778,"もん":1078,"いろ":832,"まぁ":1442,"だけ":-941,"した":813,"さん":-1566,"うち":444,"きっ":727,"よく":1082,"すご":897,"以上":-807,"ない":287,"ため":686,"これ":1075,"どう":296,"はま":1041,"す。":-152,"とっ":917,"来た":408,"しゃ":1283,"かっ":-802,"ただ":1198,"しい":-519,"すぐ":1094,"もと":1264,"やっ":422,"かも":-670,"める":-1304,"電車":121,"まし":-670,"いか":480,"パソ":589,"わか":691,"なく":348,"いる":556,"とこ":742,"中で":414,"さい":-672,"みた":-739,"かつ":821,"いて":-372,"なか":198,"なら":-160,"だい":680,"あっ":-93,"もっ":626,"また":-479,"いや":732,"考え":429,"うか":-268,"もつ":666,"まだ":296,"きま":-514,"まで":-677,"お茶":627,"こそ":-520,"とり":539,"いら":621,"です":-239,"まり":-596,"出来":-428,"つな":437,"ほし":-350,"たい":-238,"ここ":552,"はい":272,"行き":-218,"楽し":128,"し、":-136,"めっ":260,"んは":438,"出て":128,"いま":85,"つけ":251,"みが":-374,"まず":233,"だろ":-357,"ルー":249,"がち":-345,"料理":8,"祭り":214,"使っ":109,"と思":-161,"ぼく":329,"イン":203,"逆に":246,"で、":119,"どこ":46,"ずっ":121,"つい":62,"ませ":-58,"あの":71,"過ぎ":-95,"始め":-28,"まっ":-24,"程度":-24,"書い":12},"TW3":{"という":970,"もなく":-1899,"ところ":-1724,"として":655,"、ある":-2756,"ている":-1375,"はない":-473,"のまま":-961,"すこと":710,"てしま":-1361,"らない":-1075,"はそれ":-1539,"ていく":-289,"とした":-1169,"と言っ":-1166,"ていう":769,"である":-749,"、なん":-293,"ること":-49,"であっ":-812,"となっ":229,"なんで":574,"いとこ":75,"もいい":-408,"もあり":-183,"であり":-535,"ういう":-120,"ばいい":-137,"にして":-37,"ていた":-66,"るとき":108,"でした":-54,"うこと":-4},"TW4":{"ところ":2195,"ように":-1673,"くらい":1598,"した。":-1569,"ありま":-1767,"かなり":2848,"できた":2069,"ます。":-1366,"ような":-2232,"ことが":-824,"いた。":1066,"だから":1092,"うどん":1258,"そうで":-925,"ことに":-856,"もちろ":1697,"しかし":1383,"ことで":380,"ない。":191,"ことも":-588,"あり、":-595,"ちなみ":1130,"だった":-1150,"すると":406,"こと。":683,"でも、":628,"いろい":590,"いかな":651,"メール":256,"ようで":-896,"なかな":669,"なくな":253,"しない":438,"ソフト":512,"ことを":255,"わけで":-234,"まって":-824,"なんと":481,"すごい":314,"してき":278,"いえば":397,"らしい":424,"しかも":494,"ことは":-232,"あたり":-390,"食べて":140,"しても":-174,"できま":52,"なんか":116,"なんて":-102,"いくら":170,"観光客":-75,"いいと":-63,"いる。":37,"ちょっ":20,"そうい":16},"TW2":{"気に入":-4086,"ではな":-1086,"とがあ":-1130,"かもし":-463,"んでい":-2306,"そもそ":-1441,"うにな":-803,"してい":-406,"でもあ":-936,"ったこ":-267,"しかな":440,"ともあ":-757,"からな":-477,"えるこ":-436,"でもな":-207,"とはい":-59,"えてい":50,"してお":-37},"TW1":{"という":545,"ていく":1686,"ような":1298,"・・・":1104,"持って":-1851,"しかし":2079,"てくれ":1444,"のまま":1162,"かなり":2083,"やはり":1728,"ながら":1223,"ょうど":1174,"もなく":947,"思った":811,"とんど":1250,"、それ":412,"ない、":-1039,"なんと":-691,"を利用":-1017,"がって":-418,"ひとつ":732,"と思う":251,"ました":-268,"である":267,"かなか":698,"そして":556,"っかり":599,"。ただ":676,"リーグ":309,"きない":141,"はその":-68,"ちろん":196,"くさん":225,"ること":-271,"だって":164,"なって":-86,"すごく":163,"ろいろ":54,"。その":16,"くらい":4}}).map(([k, v]) => [k, new Map(Object.entries(v))]));
+const PHRASE_BASE_SCORE = -0.5 * [...PHRASE_MODEL_JA.values()].flatMap((g) => [...g.values()]).reduce((a, b) => a + b, 0);
+const PHRASE_KEYS = [["UW1", -3, -2], ["UW2", -2, -1], ["UW3", -1, 0], ["UW4", 0, 1], ["UW5", 1, 2], ["UW6", 2, 3],
+  ["BW1", -2, 0], ["BW2", -1, 1], ["BW3", 0, 2], ["TW1", -3, 0], ["TW2", -2, 1], ["TW3", -1, 2], ["TW4", 0, 3]];
+const ZWSP = "\u200b";
+const JA_CHAR = /[\u3040-\u30ff\u3400-\u9fff]/;
+const phraseCache = new Map();
+function insertPhraseBreaks(text) {
+  // 10文字に満たない見出しやボタンの文字は、文節で区切らない(短い札が2行に割れないように)
+  if (text.includes(ZWSP) || text.length < 10 || !JA_CHAR.test(text)) return text;
+  const hit = phraseCache.get(text); if (hit !== undefined) return hit;
+  let out = text[0];
+  for (let i = 1; i < text.length; i++) {
+    let score = PHRASE_BASE_SCORE;
+    // substring は負の位置を 0 として扱う(元の実装と同じ)
+    for (const [k, a, b] of PHRASE_KEYS) score += PHRASE_MODEL_JA.get(k)?.get(text.substring(i + a, i + b)) || 0;
+    // かっこ「(」の前では区切らない(かっこ書きだけが次の行へ送られて「(」で改行したように見えるのを避ける)
+    if (score > 0 && !/\s/.test(text[i - 1]) && !/[\s（(]/.test(text[i])) out += ZWSP;
+    out += text[i];
+  }
+  if (phraseCache.size > 4000) phraseCache.clear();
+  phraseCache.set(text, out);
+  return out;
+}
+const PHRASE_SKIP = new Set(["SCRIPT", "STYLE", "TEXTAREA", "INPUT"]);
+// 「。」のあとに続きがある文(2文以上)が1行に収まらないときは、文の終わり(「。」のあと)で改行する。
+// 文の途中で折り返して「武具を／整えてから」のようになるのを避ける。1行に収まるときは何もしない。
+const MID_SENTENCE_END = /。\u200b?(?=[^\s」』）)\u200b])/g;
+function breakAtSentenceEnds(n) {
+  const t = n.nodeValue;
+  if (t.includes("\n") || !/。\u200b?[^\s」』）)\u200b]/.test(t)) return;
+  const r = document.createRange(); r.selectNodeContents(n);
+  const tops = new Set([...r.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top)));
+  if (tops.size < 2) return;
+  n.parentElement.style.whiteSpace = "pre-line";
+  n.nodeValue = t.replace(MID_SENTENCE_END, "。\n");
+}
+function applyPhraseBreaks(root) {
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = []; for (let n = walk.nextNode(); n; n = walk.nextNode()) nodes.push(n);
+  const usable = [];
+  for (const n of nodes) {
+    if (!n.parentElement || PHRASE_SKIP.has(n.parentElement.tagName.toUpperCase()) || n.parentElement.closest("svg, .kw-sr")) continue;
+    const v = n.nodeValue; const nv = insertPhraseBreaks(v);
+    if (nv !== v) n.nodeValue = nv;
+    usable.push(n);
+  }
+  for (const n of usable) breakAtSentenceEnds(n);
+}
+function usePhraseBreaks() {
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof MutationObserver === "undefined" || typeof requestAnimationFrame === "undefined"
+      || /jsdom|node/i.test((typeof navigator !== "undefined" && navigator.userAgent) || "")) return;
+    let queued = false;
+    const run = () => { queued = false; applyPhraseBreaks(document.body); };
+    const ob = new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(run); } });
+    run();
+    ob.observe(document.body, { subtree: true, childList: true, characterData: true });
+    return () => ob.disconnect();
+  }, []);
+}
+
 export default function KiriwatariNoMori() {
   const [meta, setMeta] = useState(null);
   const [g, setG] = useState({ screen: "title" });
@@ -3429,7 +3614,25 @@ export default function KiriwatariNoMori() {
 
   // GDPR/米国州法が実際に適用される地域のユーザーかどうか。適用対象外(日本など)では
   // 設定画面に「広告の同意設定を管理」の項目自体を出さない。appReady 応答で確定するまでは false。
+  usePhraseBreaks();
   const [consentApplicable, setConsentApplicable] = useState(false);
+  // デバッグ端末(debug-config.js に登録した端末)なら true。ネイティブが appReady のあとに知らせる。
+  // 設定に「デバッグ」の節(レビュー依頼の画面を出す・記録を消す)を出すのに使う。
+  const [debugDevice, setDebugDevice] = useState(false);
+  // デバッグ: イベントの確認中なら、その時刻(ms)。null ならいつもの時刻
+  const [eventPreview, setEventPreview] = useState(null);
+  // 確認中だと分かるように、画面の左上に日付を出す
+  const previewBadge = eventPreview != null ? (
+    <div className="kw-preview-badge" style={{ position: "fixed", top: "calc(10px + env(safe-area-inset-top))", left: 10, zIndex: 60,
+      fontSize: 11, padding: "3px 8px", borderRadius: 6, background: "rgba(224,86,106,.85)", color: "#fff", pointerEvents: "none" }}>
+      確認用の日付: {eventJstDay(eventPreview)}
+    </div>
+  ) : null;
+  const previewEvent = (t) => {
+    setEventPreviewAt(t);
+    setEventPreview(t);
+    if (t != null) setShowEventBanner(true);
+  };
   // 起動後1回だけ表示するイベント告知バナー(イベント期間外は false で初期化)
   const [rushBuffsOpen, setRushBuffsOpen] = useState(false); // ボスラッシュの強化一覧
   const [weaponInfoId, setWeaponInfoId] = useState(null); // 戦闘中の武器カードの長押し詳細(装備中の武器の id)
@@ -3437,9 +3640,7 @@ export default function KiriwatariNoMori() {
   const [enemyInfoId, setEnemyInfoId] = useState(null); // 敵の札の長押し詳細(敵の id)
   const [itemInfoId, setItemInfoId] = useState(null); // 戦闘後の道具アイコンの長押し詳細(itemId)
   const [showEventBanner, setShowEventBanner] = useState(() => {
-    if (!EVENT_ENABLED) return false;
-    const now = Date.now();
-    return now >= EVENT_START_MS && now <= EVENT_END_MS;
+    return EVENT_ENABLED && eventStatus(null).period.named; // 名前の付いた期間だけ、起動時に告知する
   });
 
   useEffect(() => { bgmVolRef.current = bgmVolume; }, [bgmVolume]);
@@ -3448,12 +3649,13 @@ export default function KiriwatariNoMori() {
   // 初回レンダリング完了を Swift に通知してスプラッシュ画面を消す + 起動時設定を復元
   useEffect(() => {
     window.__setConsentApplicable__ = (value) => setConsentApplicable(!!value);
+    window.__setDebugDevice__ = (value) => setDebugDevice(!!value);
     try { window.webkit?.messageHandlers?.appReady?.postMessage({}); } catch {}
     try {
       const sl = localStorage.getItem("kw-sleep") !== "0";
       window.webkit?.messageHandlers?.settings?.postMessage({ sleep: sl });
     } catch {}
-    return () => { delete window.__setConsentApplicable__; };
+    return () => { delete window.__setConsentApplicable__; delete window.__setDebugDevice__; };
   }, []);
 
   // 自己ベスト等を Firebase のユーザープロパティへ同期する(起動時・死亡時・章クリア時に発火)
@@ -4923,6 +5125,9 @@ export default function KiriwatariNoMori() {
     try { window.webkit?.messageHandlers?.requestReview?.postMessage(null); } catch (_) {}
   }
 
+  // デバッグ: レビュー依頼の記録を消して、もう一度1章から頼まれる状態に戻す
+  const debugResetReview = () => updateMeta((m) => ({ ...m, reviewAskedStages: [] }));
+
   // 死亡確定処理(復活オファーを断った/広告に失敗した場合もここを通る)
   function finalizeDeath(stFainted) {
     bumpSeq(); // 進行中の非同期シーケンスを無効化(S2-2)
@@ -5709,7 +5914,7 @@ export default function KiriwatariNoMori() {
     if (turn > EVENT_TURNS) {
       // 捕獲完了 — ここで初めて当日分を確定し、報酬状態を保存する
       updateMeta((m) => ({ ...commitEventDay(m), eventReward: { converted: [], reward2x: false } }));
-      try { window.webkit?.messageHandlers?.progress?.postMessage({ event: "event_challenge", reward2x: false }); } catch (_) {}
+      try { window.webkit?.messageHandlers?.progress?.postMessage({ event: "event_challenge", reward2x: false, slot: shrineSlotAt(eventPreviewAt ?? Date.now()).slot.id }); } catch (_) {}
       setG((prev) => ({ ...prev, event: { ...prev.event, phase: "reward" } }));
     } else {
       setG((prev) => ({ ...prev, event: { ...prev.event, turn } }));
@@ -5850,10 +6055,17 @@ export default function KiriwatariNoMori() {
                   転生を選ぶ（旅人は倒れた）
                 </button>
               ) : (
-                <button className="kw-btn" style={{ padding: "13px 32px", fontSize: 14, borderColor: "var(--hotaru)", color: "var(--hotaru)" }}
-                  onClick={() => resumeRun(savedRun)}>
-                  再開（{floorLabel(savedRun.floor)}層）
-                </button>
+                <>
+                  <button className="kw-btn" style={{ padding: "13px 28px", fontSize: 14, borderColor: "var(--hotaru)", color: "var(--hotaru)" }}
+                    onClick={() => resumeRun(savedRun)}>
+                    再開（{floorLabel(savedRun.floor)}層）
+                  </button>
+                  {/* 章を選んで、その章の頭からやり直す(所持品とHPはそのまま。何も失わない) */}
+                  {meta.checkpoint > 1 && (
+                    <button data-act="chapter-redo" className="kw-btn ghost" style={{ padding: "13px 18px", fontSize: 13 }}
+                      onClick={() => setG((s) => ({ ...s, chapterSelect: true }))}>やり直す</button>
+                  )}
+                </>
               )}
             </div>
           )}
@@ -5872,7 +6084,7 @@ export default function KiriwatariNoMori() {
               )}
             </div>
           )}
-          {savedRun && meta.checkpoint > 1 && (
+          {savedRun && savedRun.phase === "dead" && meta.checkpoint > 1 && (
             <div style={{ display: "flex", gap: 8, marginTop: 8, justifyContent: "center" }}>
               <button className="kw-btn ghost" style={{ padding: "13px 18px", fontSize: 13 }}
                 onClick={() => setG((s) => ({ ...s, chapterSelect: true }))}>章を選ぶ</button>
@@ -5882,13 +6094,13 @@ export default function KiriwatariNoMori() {
           {meta.clears > 0 && (
             <div style={{ display: "flex", justifyContent: "center", marginTop: 8 }}>
               {savedRush ? (
-                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
-                  <button className="kw-btn" style={{ padding: "11px 28px", fontSize: 13, borderColor: "var(--hotaru)", color: "var(--hotaru)" }}
+                <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
+                  <button className="kw-btn" style={{ padding: "11px 24px", fontSize: 13, borderColor: "var(--hotaru)", color: "var(--hotaru)" }}
                     onClick={() => resumeRush(savedRush)}>
-                    ボスラッシュ 再開（{rushIsSecret(savedRush.rush.idx) ? "最終戦" : `${savedRush.rush.idx + 1}/${RUSH.bosses}`}）
+                    ボスラッシュ再開
                   </button>
-                  <button className="kw-btn ghost" style={{ padding: "4px 14px", fontSize: 12, opacity: .8 }}
-                    onClick={() => setG((s) => ({ ...s, rushRestart: true }))}>最初からやり直す</button>
+                  <button data-act="rush-restart" className="kw-btn ghost" style={{ padding: "11px 18px", fontSize: 13 }}
+                    onClick={() => setG((s) => ({ ...s, rushRestart: true }))}>やり直す</button>
                 </div>
               ) : (
                 <button className="kw-btn ghost" style={{ padding: "11px 28px", fontSize: 13, borderColor: "rgba(232,180,74,.5)", color: "var(--hotaru)", letterSpacing: ".2em" }}
@@ -5904,8 +6116,15 @@ export default function KiriwatariNoMori() {
                 borderColor: "rgba(232,180,74,.5)", color: "var(--hotaru)",
                 textAlign: "center", lineHeight: 1.5 }}
                 onClick={() => { setShowEventBanner(false); setG({ screen: "event", event: { phase: "intro" } }); }}>
-                <div style={{ fontSize: 11.5, opacity: 0.75, letterSpacing: ".1em" }}>🎉 期間限定イベント</div>
+                {eventStatus(meta).period.named && (
+                  <div style={{ fontSize: 11.5, opacity: 0.75, letterSpacing: ".1em" }}>🎉 {eventStatus(meta).period.name}</div>
+                )}
                 <div style={{ fontSize: 14, letterSpacing: ".2em" }}>宝 樹 の 祠</div>
+                <div className="kw-shrine-status" style={{ fontSize: 11.5, opacity: 0.85, letterSpacing: ".05em" }}>
+                  {meta.eventReward ? "報酬の受け取りが残っています"
+                    : eventStatus(meta).available ? `いま挑戦できます（${eventStatus(meta).slot.label} 〜${slotHourLabel(eventStatus(meta).slot.to)}）`
+                    : `次は${eventStatus(meta).next.label}の${slotHourLabel(eventStatus(meta).next.from)}から`}
+                </div>
                 {eventStatus(meta).available && (
                   <span style={{ position: "absolute", top: 4, right: 4, width: 8, height: 8, borderRadius: "50%",
                     background: "var(--hotaru)", boxShadow: "0 0 6px var(--hotaru)" }} />
@@ -5944,7 +6163,7 @@ export default function KiriwatariNoMori() {
           <div className="kw-overlay" style={{ background: "rgba(6,10,8,.65)", backdropFilter: "none" }}
             onClick={() => setG((s) => ({ ...s, chapterSelect: false }))}>
             <div className="kw-panel kw-sheet" style={{ maxWidth: 560 }} onClick={(e) => e.stopPropagation()}>
-              <h2 style={{ letterSpacing: ".2em" }}>章 を 選 ぶ</h2>
+              <h2 style={{ letterSpacing: ".2em" }}>{savedRun && savedRun.phase !== "dead" ? "章を選んでやり直す" : "章 を 選 ぶ"}</h2>
               <div className="kw-sub">
                 ボスを倒した章の頭から再挑戦できます。継承品はそのまま持ち込まれます。
                 {savedRun && savedRun.phase !== "dead" && <>
@@ -6315,6 +6534,8 @@ export default function KiriwatariNoMori() {
             openURL={openURL}
             manageConsent={manageConsent} consentApplicable={consentApplicable}
             meta={meta} toggleMetaFlag={toggleMetaFlag}
+            debugDevice={debugDevice} debugReview={writeReview} debugResetReview={debugResetReview}
+            eventPreview={eventPreview} previewEvent={previewEvent}
             cssClass=""
           />
         )}
@@ -6324,21 +6545,22 @@ export default function KiriwatariNoMori() {
         {g.bestiary && (
           <BestiaryOverlay meta={meta} onClose={() => setG((s) => ({ ...s, bestiary: false }))} />
         )}
-        {showEventBanner && meta && eventStatus(meta).available && (
+        {previewBadge}
+        {showEventBanner && meta && eventStatus(meta).available && eventStatus(meta).period.named && (
           <div className="kw-overlay top" onClick={() => setShowEventBanner(false)}>
             <div className="kw-panel kw-sheet" style={{ maxWidth: 320, textAlign: "center" }} onClick={(e) => e.stopPropagation()}>
               <div style={{ fontSize: 28 }}>🎉</div>
               <h3 style={{ color: "var(--hotaru)", letterSpacing: ".2em", margin: "8px 0 4px", fontSize: 17 }}>宝 樹 の 祠</h3>
-              <div style={{ fontSize: 12, color: "var(--mist)", letterSpacing: ".1em", marginBottom: 14 }}>{EVENT_NAME}<br />期間限定イベント開催中</div>
+              <div style={{ fontSize: 12, color: "var(--mist)", letterSpacing: ".1em", marginBottom: 14 }}>{eventStatus(meta).period.name}<br />期間限定イベント開催中</div>
               <div style={{ fontSize: 13, lineHeight: 1.9, color: "var(--paper)", marginBottom: 16 }}>
-                {EVENT_START_LABEL} 0:00〜{EVENT_END_LABEL}<br />
-                毎日1回、金枝の古精に会いに行こう。<br />
-                報酬は継承枠か精の結晶に変えられるよ。
+                {eventStatus(meta).period.startLabel}〜{eventStatus(meta).period.endLabel}<br />
+                朝・昼・夜に1回ずつ挑戦できます。<br />
+                報酬は継承枠か精の結晶に変えられます。
               </div>
-              {FEATURED_APP && (
+              {eventStatus(meta).period.featuredApp && (
                 <div style={{ marginBottom: 16, textAlign: "left" }}>
                   <div style={{ fontSize: 11.5, color: "var(--mist)", marginBottom: 6, textAlign: "center" }}>同じ開発者の新作が配信されました</div>
-                  <OtherAppRow app={FEATURED_APP} from="event_banner" openURL={openURL} featured />
+                  <OtherAppRow app={eventStatus(meta).period.featuredApp} from="event_banner" openURL={openURL} featured />
                 </div>
               )}
               <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
@@ -6380,6 +6602,7 @@ export default function KiriwatariNoMori() {
   /* ---------- 宝樹の祠(デイリーイベント / 本編とは別枠) ---------- */
   if (g.screen === "event") {
     const est = eventStatus(meta);
+    const badge = previewBadge;
     // × で閉じた後に再入した場合、meta.eventReward から報酬フェーズを復元する
     const ev = (() => {
       const raw = g.event || { phase: "intro" };
@@ -6399,16 +6622,19 @@ export default function KiriwatariNoMori() {
         <style>{CSS}</style>
         <StageBackdrop floor={91} />
         <div className="kw-vignette" />
+        {badge}
         <button className="kw-btn ghost" style={{ position: "fixed", top: "calc(14px + env(safe-area-inset-top))", right: 16, zIndex: 10, padding: "6px 10px" }}
           onClick={() => setG({ screen: "title" })}>
           <X size={16} />
         </button>
         <div className="kw-title">
-          <div className="kw-tsub">{EVENT_NAME}</div>
+          <div className="kw-tsub">{est.period.name || "1日3回 挑戦できる"}</div>
           <h2 style={{ fontSize: 26 }}>宝 樹 の 祠</h2>
-          <div style={{ fontSize: 12, letterSpacing: ".2em", color: "var(--paper-dim)", marginTop: -2 }}>
-            {EVENT_START_LABEL} 0:00 〜 {EVENT_END_LABEL} 期間限定
-          </div>
+          {est.period.named && (
+            <div style={{ fontSize: 12, letterSpacing: ".2em", color: "var(--paper-dim)", marginTop: -2 }}>
+              {est.period.startLabel} 〜 {est.period.endLabel} 期間限定
+            </div>
+          )}
 
           {ev.phase === "intro" && (
             <div className="kw-panel" style={{ maxWidth: 420, padding: 20, marginTop: 12, textAlign: "center" }}>
@@ -6417,32 +6643,51 @@ export default function KiriwatariNoMori() {
                 display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <AssetIcon assetId="goldSprite" size={40} color="var(--hotaru)" />
               </div>
-              <div style={{ fontSize: 13, lineHeight: 1.9, color: "var(--mist)" }}>
-                記念の祠には、期間中の日ごとに一度だけ金枝の古精が姿を見せる。<br />
-                捕まえれば宝樹の雫を授かり、精の結晶か継承枠に変えられる。
+              <div style={{ fontSize: 13, lineHeight: 1.8, color: "var(--paper)" }}>
+                朝・昼・夜に1回ずつ挑戦できます。<br />
+                金枝の古精を捕まえると宝樹の雫が1つもらえ、<br />
+                精の結晶か継承枠に変えられます。
               </div>
-              {FEATURED_APP && (
+              {/* 今日の時間表 */}
+              <div className="kw-shrine-table" style={{ marginTop: 14, textAlign: "left", border: "1px solid rgba(157,180,166,.18)", borderRadius: 8, overflow: "hidden" }}>
+                {shrineTimetable(est).map((x) => {
+                  const st = {
+                    past:  { text: "終了", color: "var(--paper-dim)" },
+                    done:  { text: "受け取り済み", color: "var(--mist)" },
+                    now:   { text: "いま挑戦できます", color: "var(--hotaru)" },
+                    wait:  { text: "時刻を確認中", color: "var(--danger)" },
+                    later: { text: `${slotHourLabel(x.from)}から`, color: "var(--mist)" },
+                  }[x.state];
+                  const isNow = x.state === "now" || x.state === "done" || x.state === "wait";
+                  return (
+                    <div key={x.id} className={`kw-shrine-row ${isNow ? "current" : ""}`} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 12px",
+                      background: isNow ? "rgba(232,180,74,.1)" : "transparent", borderTop: x.id === "morning" ? "none" : "1px solid rgba(157,180,166,.1)" }}>
+                      <span style={{ width: 22, fontSize: 14, fontWeight: 700, color: isNow ? "var(--hotaru)" : "var(--paper)" }}>{x.label}</span>
+                      <span style={{ flex: 1, fontSize: 12.5, color: "var(--paper)" }}>{slotRangeLabel(x)}</span>
+                      <span style={{ fontSize: 12, color: st.color, fontWeight: x.state === "now" ? 700 : 400 }}>{st.text}</span>
+                    </div>
+                  );
+                })}
+              </div>
+              <div style={{ fontSize: 11, color: "var(--paper-dim)", marginTop: 6 }}>時刻は日本時間。5:00 で日付が変わります。<br />報酬2倍の広告は、ほかの広告と合わせて1日5回までです。</div>
+              {est.period.featuredApp && (
                 <div style={{ marginTop: 14, textAlign: "left" }}>
-                  <div style={{ fontSize: 11.5, color: "var(--mist)", marginBottom: 6, textAlign: "center" }}>記念の新作。隊を組んで深海の底へ潜る</div>
-                  <OtherAppRow app={FEATURED_APP} from="event" openURL={openURL} featured />
+                  <div style={{ fontSize: 11.5, color: "var(--mist)", marginBottom: 6, textAlign: "center" }}>{est.period.featuredNote}</div>
+                  <OtherAppRow app={est.period.featuredApp} from="event" openURL={openURL} featured />
                 </div>
               )}
               {est.clockBack ? (
                 <div style={{ marginTop: 14, fontSize: 12.5, color: "var(--danger)", lineHeight: 1.8 }}>
                   端末の時刻が実際より前に設定されています。<br />正しい時刻に戻すと挑戦できます。
                 </div>
-              ) : est.afterPeriod ? (
-                <div style={{ marginTop: 14, fontSize: 13, color: "var(--hotaru)" }}>記念イベントは終了しました。ご参加ありがとう。</div>
-              ) : est.beforePeriod ? (
-                <div style={{ marginTop: 14, fontSize: 13, color: "var(--hotaru)" }}>{EVENT_START_LABEL} 0:00 から開催します。</div>
               ) : est.available ? (
                 <>
-                  <div style={{ marginTop: 16, fontSize: 12, color: "var(--paper-dim)" }}>挑戦すると本日分を消費します</div>
+                  <div style={{ marginTop: 16, fontSize: 12, color: "var(--paper-dim)" }}>挑戦すると、{est.slot.label}（{slotRangeLabel(est.slot)}）の1回を使います</div>
                   <button className="kw-btn primary" style={{ marginTop: 8, padding: "12px 32px", fontSize: 13 }}
                     onClick={eventStart}>挑 戦 す る</button>
                 </>
               ) : (
-                <div style={{ marginTop: 14, fontSize: 13, color: "var(--hotaru)" }}>本日は挑戦済み。また明日、姿を見せるだろう。</div>
+                <div style={{ marginTop: 14, fontSize: 13, color: "var(--hotaru)" }}>{est.slot.label}の分は受け取り済みです。<br />次は{est.next.label}の{slotHourLabel(est.next.from)}から挑戦できます。</div>
               )}
             </div>
           )}
@@ -6497,7 +6742,7 @@ export default function KiriwatariNoMori() {
                 </div>
               </div>
               <div style={{ textAlign: "center", fontSize: 12, color: "var(--mist)", marginBottom: 12 }}>
-                古精を捕まえた。{remaining > 0 ? "使いみちを選んでください" : "また明日、祠へ。"}
+                古精を捕まえた。{remaining > 0 ? "使いみちを選んでください" : `次は${est.next.label}の${slotHourLabel(est.next.from)}から挑戦できます。`}
               </div>
 
               {remaining > 0 ? (
@@ -6505,12 +6750,12 @@ export default function KiriwatariNoMori() {
                   <button className="kw-btn ghost" style={{ textAlign: "left", padding: "12px 14px" }}
                     onClick={() => eventConvert("slot")}>
                     <div style={{ fontFamily: "var(--font-display)", fontSize: 13, fontWeight: 700, color: "var(--paper)" }}>継承枠 +1</div>
-                    <div style={{ fontSize: 11.5, color: "var(--mist)", marginTop: 3, whiteSpace: "normal" }}>転生時に引き継げるアイテム数が増える。現在 {meta.slots || 0} 枠。</div>
+                    <div style={{ fontSize: 11.5, color: "var(--mist)", marginTop: 3, whiteSpace: "normal" }}>転生時に引き継げるアイテム数が増える。<span style={{ whiteSpace: "nowrap" }}>現在 {meta.slots || 0} 枠。</span></div>
                   </button>
                   <button className="kw-btn ghost" style={{ textAlign: "left", padding: "12px 14px" }}
                     onClick={() => eventConvert("crystal")}>
                     <div style={{ fontFamily: "var(--font-display)", fontSize: 13, fontWeight: 700, color: "var(--paper)" }}>精の結晶 +1</div>
-                    <div style={{ fontSize: 11.5, color: "var(--mist)", marginTop: 3, whiteSpace: "normal" }}>スキルの習得に使う。現在 {meta.dewBank || 0} 個。</div>
+                    <div style={{ fontSize: 11.5, color: "var(--mist)", marginTop: 3, whiteSpace: "normal" }}>スキルの習得に使う。<span style={{ whiteSpace: "nowrap" }}>現在 {meta.dewBank || 0} 個。</span></div>
                   </button>
                   {remaining > 1 && (
                     <div style={{ textAlign: "center", fontSize: 12, color: "var(--paper-dim)" }}>あと {remaining} つ選べます</div>
@@ -7620,6 +7865,8 @@ export default function KiriwatariNoMori() {
           openURL={openURL}
           manageConsent={manageConsent} consentApplicable={consentApplicable}
           meta={meta} toggleMetaFlag={toggleMetaFlag}
+            debugDevice={debugDevice} debugReview={writeReview} debugResetReview={debugResetReview}
+            eventPreview={eventPreview} previewEvent={previewEvent}
           cssClass="top"
         />
       )}
@@ -7647,12 +7894,12 @@ export default function KiriwatariNoMori() {
               <button className="kw-btn ghost" style={{ textAlign: "left", padding: "12px 14px" }}
                 onClick={() => resolveOrbChoice("slot")}>
                 <div style={{ fontFamily: "var(--font-display)", fontSize: 13, fontWeight: 700, color: "var(--paper)" }}>継承枠 +1</div>
-                <div style={{ fontSize: 11.5, color: "var(--mist)", marginTop: 3, whiteSpace: "normal" }}>転生時に引き継げるアイテム数が増える。現在 {meta.slots || 0} 枠。</div>
+                <div style={{ fontSize: 11.5, color: "var(--mist)", marginTop: 3, whiteSpace: "normal" }}>転生時に引き継げるアイテム数が増える。<span style={{ whiteSpace: "nowrap" }}>現在 {meta.slots || 0} 枠。</span></div>
               </button>
               <button className="kw-btn ghost" style={{ textAlign: "left", padding: "12px 14px" }}
                 onClick={() => resolveOrbChoice("crystal")}>
                 <div style={{ fontFamily: "var(--font-display)", fontSize: 13, fontWeight: 700, color: "var(--paper)" }}>精の結晶 +1</div>
-                <div style={{ fontSize: 11.5, color: "var(--mist)", marginTop: 3, whiteSpace: "normal" }}>スキルの習得に使う。現在 {meta.dewBank || 0} 個。</div>
+                <div style={{ fontSize: 11.5, color: "var(--mist)", marginTop: 3, whiteSpace: "normal" }}>スキルの習得に使う。<span style={{ whiteSpace: "nowrap" }}>現在 {meta.dewBank || 0} 個。</span></div>
               </button>
             </div>
           </div>

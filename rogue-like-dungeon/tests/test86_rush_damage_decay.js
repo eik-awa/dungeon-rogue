@@ -28,7 +28,7 @@ async function lose(seedKey, save, foes) {
   d.seed(SAVE_KEY, meta());
   d.seed(seedKey, save);
   await d.mount(); await d.flush();
-  await d.click(seedKey === RUSH_KEY ? 'ボスラッシュ 再開' : '再開'); await d.flush();
+  await d.click(seedKey === RUSH_KEY ? 'ボスラッシュ再開' : '再開'); await d.flush();
   const before = hpMax(d);
   const turn0 = (d.readJSON(seedKey).turn || 1);
   await d.click('試験の短剣'); await d.flush();

@@ -10,6 +10,10 @@ const babel = require('@babel/core');
 const SRC = path.join(__dirname, '..', 'rogue-like-dungeon', 'kiriwatari-no-mori.jsx');
 let src = fs.readFileSync(SRC, 'utf8');
 src = src.slice(0, src.indexOf('export default function KiriwatariNoMori'));
+// SIM_NO_MIN2=1: 4章からの「1戦に敵は2体以上」をなくして試す
+if (process.env.SIM_NO_MIN2) src = src.replace('if (stageOf(floor) >= 3) count = Math.max(count, 2);', '');
+// SIM_MIN2_FROM=3: 「1戦に敵は2体以上」を、その章の何層目から始めるか(1〜10)
+if (process.env.SIM_MIN2_FROM) src = src.replace('if (stageOf(floor) >= 3) count = Math.max(count, 2);', `if (stageOf(floor) >= 3 && fis >= ${+process.env.SIM_MIN2_FROM}) count = Math.max(count, 2);`);
 src += '\nmodule.exports = { BALANCE, STAGES, ENEMY_BOOK, WEAPON_TYPES, ENCHANTS, ENEMY_POISON, CONSUMABLES, MUTATION, MUTATIONS, MUTATION_IDS, AFF_WEAK, AFF_RES, stageOf, floorInStage, floorNodes, makeWeapon, makeArmor, makeConsumable, makeBoss, makeEnemy, enemiesForEncounter, enchantValueOf, shellIntact, guardRedirect, makeCalledEnemy, isMut, bombPowerAt, rnd, pick };\n';
 const code = babel.transformSync(src, { sourceType: 'module', presets: ['@babel/preset-react'], plugins: ['@babel/plugin-transform-modules-commonjs'], filename: 'k.jsx' }).code;
 const tmp = path.join(__dirname, '.sim_module.js');
@@ -37,7 +41,8 @@ function startRun(profile, startStage) {
   const floor = startStage * 10 + 1;
   const gearFloor = Math.max(1, floor + (profile.gearOfs ?? -6));
   const types = ['greatsword', 'staff', 'axe', 'bow', 'dagger', 'book', 'spear', 'instrument'];
-  const weapons = [0, 1, 2].map((i) => makeWeapon(gearFloor, { type: types[(Math.random() * types.length) | 0], rarity: profile.gearRarity[i] }));
+  // profile.kit = ['axe','book','staff'] のように渡すと、最初の3本の武器の種類を決められる(章の入口の持ち物を試す用)
+  const weapons = [0, 1, 2].map((i) => makeWeapon(gearFloor, { type: profile.kit?.[i] || types[(Math.random() * types.length) | 0], rarity: profile.gearRarity[i] }));
   const armor = { helm: makeArmor(gearFloor, { slot: 'helm', rarity: profile.armorRarity || 'rare' }), armor: makeArmor(gearFloor, { slot: 'armor', rarity: profile.armorRarity || 'rare' }), charm: makeArmor(gearFloor, { slot: 'charm', rarity: profile.armorRarity || 'rare' }) };
   return { floor, weapons, armor, inv: [makeConsumable('berryBig'), makeConsumable('berrySmall'), makeConsumable('berrySmall')], hp: 0, profile, st: { enchDrops: 0, mutBattles: 0, dmgTaken: 0, battles: 0, turns: 0 } };
 }
@@ -312,4 +317,5 @@ function main() {
   }
   if (process.env.SIM_JSON) fs.writeFileSync(process.env.SIM_JSON, JSON.stringify(rows, null, 1));
 }
-main();
+if (require.main === module) main();
+module.exports = { G, playRun, profileOf, setMutation, MUT_ON, BALANCE, MUTATION };

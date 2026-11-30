@@ -35,7 +35,7 @@ async function bootRush(m, run) {
   const d = makeDriver();
   d.seed(SAVE_KEY, m); d.seed(RUSH_KEY, run);
   await d.mount(); await d.flush();
-  await d.click('ボスラッシュ 再開'); await d.flush();
+  await d.click('ボスラッシュ再開'); await d.flush();
   return d;
 }
 const readRush = (d) => d.readJSON(RUSH_KEY);

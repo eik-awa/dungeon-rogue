@@ -50,7 +50,7 @@ async function testWarpCollectsDropFirst() {
   await d.mount();
   await d.flush();
 
-  const chapterSelectBtn = d.findButtonContaining('章を選ぶ');
+  const chapterSelectBtn = d.container.querySelector('[data-act="chapter-redo"]');
   console.log('[2a] "章を選ぶ" button found:', !!chapterSelectBtn);
   await d.click(chapterSelectBtn);
   await d.flush();

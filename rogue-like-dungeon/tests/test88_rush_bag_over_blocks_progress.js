@@ -56,7 +56,7 @@ async function main() {
       rushPhase: 'rushRest',
     });
     await d.mount(); await d.flush();
-    await d.click('ボスラッシュ 再開'); await d.flush();
+    await d.click('ボスラッシュ再開'); await d.flush();
     const next = () => [...d.container.querySelectorAll('button')].find((b) => b.textContent.includes('次のボスへ'));
     check('rest: a full bag plus the borrowed weapon is over the limit: the next-boss button is disabled with a notice', !!next() && next().disabled && d.text().includes('あと1個'), d.text().slice(-200));
     await d.click(next()).catch(() => {}); await d.flush();
@@ -124,7 +124,7 @@ async function main() {
       rushPhase: 'rushRest',
     });
     await d.mount(); await d.flush();
-    await d.click('ボスラッシュ 再開'); await d.flush();
+    await d.click('ボスラッシュ再開'); await d.flush();
     const next = [...d.container.querySelectorAll('button')].find((b) => b.textContent.includes('次のボスへ'));
     check('plenty of room: no notice and the button works', !next.disabled && !d.text().includes('袋が上限を超えています'));
   }

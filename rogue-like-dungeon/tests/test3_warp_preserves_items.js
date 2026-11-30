@@ -27,7 +27,7 @@ async function main() {
   });
 
   await d.mount();
-  await d.click('章を選ぶ');
+  await d.click(d.container.querySelector('[data-act="chapter-redo"]'));
   await d.flush();
   console.log('[1] chapterSelect notes item preservation for a live run:',
     d.text().includes('所持品とHPを保ったまま'));

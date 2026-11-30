@@ -23,7 +23,7 @@ async function boot(run) {
   const d = makeDriver();
   d.seed(SAVE_KEY, meta()); d.seed(RUSH_KEY, run);
   await d.mount(); await d.flush();
-  await d.click('ボスラッシュ 再開'); await d.flush();
+  await d.click('ボスラッシュ再開'); await d.flush();
   return d;
 }
 const st = (d) => d.readJSON(RUSH_KEY);
@@ -113,7 +113,7 @@ async function main() {
     const d2 = makeDriver();
     d2.seed(SAVE_KEY, meta()); d2.seed(RUSH_KEY, st(d));
     await d2.mount(); await d2.flush();
-    await d2.click('ボスラッシュ 再開'); await d2.flush();
+    await d2.click('ボスラッシュ再開'); await d2.flush();
     check('the bag seal survives closing the app and resuming', !!button(d2, '封印中') && button(d2, '袋')?.disabled, d2.text().slice(-120));
   }
   if (fails) { console.log(`FAIL (${fails} failed)`); process.exit(1); }

@@ -48,7 +48,7 @@ async function main() {
       armor: { helm: null, armor: null, charm: null }, inv: [], cds: {}, lastRareSeen: 0, orbBagBonus: 0, turn: 2,
       rush: { idx: 2, atk: 0, dr: 0, hp: 0, choices: null, picked: false }, rushPhase: 'battle', enemies: [boss()] });
     await d.mount(); await d.flush();
-    await d.click('ボスラッシュ 再開'); await d.flush();
+    await d.click('ボスラッシュ再開'); await d.flush();
     await d.click(d.findButtonContaining('試験の短剣'));
     await d.flushUntil(() => msgs.some((m) => m.event === 'rush_boss_kill'), { tries: 100 });
     await d.flush();

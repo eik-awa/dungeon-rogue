@@ -31,7 +31,7 @@ const fallenRun = (idx) => ({
 });
 async function crystalsAfterFalling(idx) {
   const d = await title(meta(), fallenRun(idx));
-  await d.click('ボスラッシュ 再開'); await d.flush();
+  await d.click('ボスラッシュ再開'); await d.flush();
   // ボスは大技の予告をしてから撃ってくることがあるので、復活の案内が出るまで攻撃を続ける
   for (let i = 0; i < 4 && !d.text().includes('広告を見て復活'); i++) {
     await d.click('試験の剣'); await d.flush();
@@ -105,19 +105,19 @@ async function main() {
   {
     // 中断した挑戦の再開は、回数を使わない。最初からやり直すと1回使う
     const d = await title(meta({ rushDaily: { date: todayKey(), count: 1 } }), fallenRun(2));
-    await d.click('ボスラッシュ 再開'); await d.flush();
+    await d.click('ボスラッシュ再開'); await d.flush();
     check('resuming a paused attempt does not use another one', d.readJSON(SAVE_KEY).rushDaily.count === 1);
     await d.click('タイトルへ'); await d.flush();
     await d.click('中断してタイトルへ'); await d.flush(60);
-    await d.click('最初からやり直す'); await d.flush();
+    await d.click(d.container.querySelector('[data-act="rush-restart"]')); await d.flush();
     check('the restart warning mentions the attempt count', d.text().includes('本日の挑戦を1回使います') && d.text().includes('あと2/3回'));
     await d.click([...d.container.querySelectorAll('.kw-sheet button')].find((b) => b.textContent === 'やり直す')); await d.flush();
     check('restarting from scratch uses one attempt (1 -> 2)', d.readJSON(SAVE_KEY).rushDaily.count === 2, d.readJSON(SAVE_KEY).rushDaily);
   }
   {
     const d = await title(meta({ rushDaily: { date: todayKey(), count: 3 } }), fallenRun(2));
-    await d.click('最初からやり直す'); await d.flush();
-    const btn = [...d.container.querySelectorAll('button')].find((b) => b.textContent === 'やり直す');
+    await d.click(d.container.querySelector('[data-act="rush-restart"]')); await d.flush();
+    const btn = [...d.container.querySelectorAll('.kw-sheet button')].find((b) => b.textContent === 'やり直す');
     check('restart is disabled when no attempts are left (the paused run stays)', btn && btn.disabled && !!d.readJSON(RUSH_KEY));
   }
 

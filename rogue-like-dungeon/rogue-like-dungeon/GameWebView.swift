@@ -95,6 +95,12 @@ struct GameWebView: UIViewRepresentable {
             readyWebView?.evaluateJavaScript(js, completionHandler: nil)
         }
 
+        /// デバッグ端末なら、設定に「デバッグ」の節を出すよう JS に知らせる
+        private func pushDebugDevice() {
+            let js = "window.__setDebugDevice__ && window.__setDebugDevice__(\(DebugDeviceConfig.isDebugDevice))"
+            readyWebView?.evaluateJavaScript(js, completionHandler: nil)
+        }
+
         private func startObservingConsent() {
             guard !observingConsent else { return }
             observingConsent = true
@@ -134,6 +140,7 @@ struct GameWebView: UIViewRepresentable {
                     // 判定は同意 SDK の読み込み前だと false になるため、読み込み完了・同意状態の変化・
                     // フォアグラウンド復帰のたびに送り直す。
                     self.pushConsentApplicable()
+                    self.pushDebugDevice()
                     self.startObservingConsent()
                 }
             case "settings":
@@ -267,6 +274,7 @@ struct GameWebView: UIViewRepresentable {
                 // 以前は case がなく捨てられていた
                 Analytics.logEvent("event_challenge", parameters: [
                     "reward2x": flag("reward2x"),
+                    "slot": str("slot"),  // morning / noon / night
                 ])
             case "skill_unlock":
                 Analytics.logEvent("skill_unlock", parameters: [

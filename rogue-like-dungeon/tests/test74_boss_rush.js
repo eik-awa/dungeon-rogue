@@ -99,7 +99,7 @@ async function main() {
     const got = [];
     for (let idx = 0; idx < 10; idx++) {
       const d = await boot(meta(), { rush: rushRun(idx) });
-      await d.click('ボスラッシュ 再開');
+      await d.click('ボスラッシュ再開');
       await d.flush(50);
       const r = readRush(d);
       got.push(r.enemies.length - 1);
@@ -111,7 +111,7 @@ async function main() {
   {
     const run = rushRun(2, { enemies: [bossOf('B', { hp: 1, def: 0 }), enemy('E', { hp: 1, def: 0 })], player: { hp: 30, poison: 0, atkUp: 0, guard: false } });
     const d = await boot(meta(), { rush: run });
-    await d.click('ボスラッシュ 再開');
+    await d.click('ボスラッシュ再開');
     await d.flush();
     await attack(d, '試験の本', () => (readRush(d) || {}).rushPhase === 'rushRest');
     let r = readRush(d);
@@ -158,7 +158,7 @@ async function main() {
     const escorts = (n) => Array.from({ length: n }, (_, i) => enemy('E' + i, { hp: 1, def: 0 }));
     const run = rushRun(5, { enemies: [bossOf('B', { hp: 1, def: 0 }), ...escorts(4)], player: { hp: 600, poison: 0, atkUp: 0, guard: false } });
     const d = await boot(meta(), { rush: run });
-    await d.click('ボスラッシュ 再開');
+    await d.click('ボスラッシュ再開');
     await d.flush();
     const split = d.container.querySelector('.kw-field-inner.bosscenter');
     check('4+ enemies: the boss is in the middle column', !!split && split.querySelectorAll('.kw-bc-boss .kw-enemy.boss').length === 1 && split.children[1].classList.contains('kw-bc-boss'));
@@ -166,14 +166,14 @@ async function main() {
     check('4 escorts are split 2 + 2 on the left and right of the boss', sides.length === 2 && sides.every((s) => s.querySelectorAll('.kw-enemy').length === 2), sides.map((s) => s.querySelectorAll('.kw-enemy').length));
     const run9 = rushRun(8, { enemies: [bossOf('B'), ...escorts(5)] });
     const d9 = await boot(meta(), { rush: run9 });
-    await d9.click('ボスラッシュ 再開');
+    await d9.click('ボスラッシュ再開');
     await d9.flush();
     const sides9 = [...d9.container.querySelectorAll('.kw-field-inner.bosscenter .kw-bc-side')].map((s) => s.querySelectorAll('.kw-enemy').length);
     check('5 escorts: 3 on the left, 2 on the right', sides9.join() === '3,2', sides9);
     // scroll position is reset when moving to the next boss
     const dn = await boot(meta(), { rush: rushRun(2, { rushPhase: 'rushRest', enemies: undefined,
       rush: { idx: 2, atk: 0, dr: 0, hp: 0, choices: ['atk', 'dr', 'hp'], picked: true, pickedId: 'atk', taken: { atk: 1 } } }) });
-    await dn.click('ボスラッシュ 再開');
+    await dn.click('ボスラッシュ再開');
     await dn.flush();
     const f2 = dn.container.querySelector('.kw-field');
     f2.scrollTop = 150;
@@ -187,8 +187,8 @@ async function main() {
     const run = rushRun(4, { rushPhase: 'rushRest', enemies: undefined,
       rush: { idx: 4, atk: 0.08, dr: 0, hp: 0, choices: ['atk', 'dr', 'hp'], picked: false } });
     const d = await boot(meta(), { rush: run });
-    check('title offers the rush resume (5/10)', d.text().includes('ボスラッシュ 再開') && d.text().includes('5/10'));
-    await d.click('ボスラッシュ 再開');
+    check('title offers the rush resume with a restart on the same row', d.text().includes('ボスラッシュ再開') && d.container.querySelector('[data-act="rush-restart"]')?.textContent === 'やり直す');
+    await d.click('ボスラッシュ再開');
     await d.flush();
     check('rest screen restored with the choices', d.text().includes('束 の 間 の 休 息') && d.text().includes('闘気') && d.text().includes('鉄壁'));
     check('HUD has no 闘気/鉄壁 tags (they squeezed the HP bar); only the 強化一覧 button', !d.container.querySelector('.kw-hud .kw-status')?.textContent.includes('闘気') && !d.container.querySelector('.kw-hud .kw-status')?.textContent.includes('鉄壁') && d.text().includes('強化一覧'));
@@ -199,7 +199,7 @@ async function main() {
     const run = rushRun(4, { rushPhase: 'rushRest', enemies: undefined,
       rush: { idx: 4, atk: 0.16, dr: 0, hp: 0, choices: ['atk', 'dr', 'hp'], picked: true, pickedId: 'atk', taken: { atk: 2 } } });
     const d = await boot(meta(), { rush: run });
-    await d.click('ボスラッシュ 再開');
+    await d.click('ボスラッシュ再開');
     await d.flush();
     check('resumed rest keeps the selected mark and the gain note', d.text().includes('✓ 選択済み') && d.text().includes('得たもの:闘気(火力 累計 +16%)'));
     await d.click('これまでの強化を見る');
@@ -213,16 +213,16 @@ async function main() {
     const cur = { floor: 33, node: 0, player: { hp: 50, poison: 0, atkUp: 0, guard: false }, weapons: [weapon('新', 'greatsword', 300)],
       armor: { helm: null, armor: null, charm: null }, inv: [], cds: {}, lastRareSeen: 0, orbBagBonus: 0, enemies: [enemy('N')] };
     const d = await boot(meta(), { rush: old, run: cur });
-    check('stale rush offers resume plus a restart button', d.text().includes('ボスラッシュ 再開') && d.findButtonContaining('最初からやり直す') !== null);
-    await d.click('最初からやり直す');
+    check('stale rush offers resume plus a restart button', d.text().includes('ボスラッシュ再開') && d.container.querySelector('[data-act="rush-restart"]') !== null);
+    await d.click(d.container.querySelector('[data-act="rush-restart"]'));
     await d.flush();
     check('restart asks for confirmation (nothing discarded yet)', d.text().includes('ボスラッシュをやり直す') && readRush(d).rush.idx === 2);
     await d.click('← キャンセル');
     await d.flush();
     check('cancel keeps the old rush', !d.text().includes('ボスラッシュをやり直す') && readRush(d).rush.idx === 2);
-    await d.click('最初からやり直す');
+    await d.click(d.container.querySelector('[data-act="rush-restart"]'));
     await d.flush();
-    await d.click(d.findAllButtonsContaining('やり直す').find((el) => el.textContent.trim() === 'やり直す'));
+    await d.click([...d.container.querySelectorAll('.kw-sheet button')].find((b) => b.textContent.trim() === 'やり直す'));
     await d.flush(60);
     const r = readRush(d);
     check('restart: boss 1 with the current adventure gear (not the old snapshot)', r && r.rush.idx === 0 && r.weapons.filter(Boolean).map((w) => w.name).join() === '試験の新', r && r.weapons.map((w) => w && w.name));
@@ -235,7 +235,7 @@ async function main() {
       armor: { helm: null, armor: null, charm: null }, inv: [], cds: {}, lastRareSeen: 0, orbBagBonus: 0, enemies: [enemy('N')] };
     const run = rushRun(2, { player: { hp: 5, poison: 0, atkUp: 0, guard: false }, enemies: [bossOf('B', { hp: 99999, atk: 500 })] });
     const d = await boot(meta({ dewBank: 7, deaths: 3 }), { rush: run, run: normal });
-    await d.click('ボスラッシュ 再開');
+    await d.click('ボスラッシュ再開');
     await d.flush();
     await attack(d, '試験の剣', () => d.text().includes('広告を見て復活'));
     check('a revive offer comes first (once per attempt, via an ad)', d.text().includes('広告を見て復活') && d.text().includes('この挑戦で'));
@@ -250,7 +250,7 @@ async function main() {
     check('normal run save untouched', d.readJSON(RUN_SAVE_KEY).floor === 33);
     await d.click('タイトルへ戻る');
     await d.flush();
-    check('back at the title with no rush resume', d.text().includes('ボ ス ラ ッ シ ュ') && !d.text().includes('ボスラッシュ 再開'));
+    check('back at the title with no rush resume', d.text().includes('ボ ス ラ ッ シ ュ') && !d.text().includes('ボスラッシュ再開'));
   }
 
   // [G] beating the 11th (secret) fight: the top tier, 3 crystals
@@ -259,7 +259,7 @@ async function main() {
       weak: [], resist: [], boss: true, summoned: 99, summons: [], secret: true, pattern: 'mimic', atkDown: 0, rare: false };
     const run = rushRun(10, { enemies: [secretBoss], rush: { idx: 10, atk: 0, dr: 0, hp: 0, choices: null, picked: false, wave: 3 } });
     const d = await boot(meta({ dewBank: 0 }), { rush: run });
-    await d.click('ボスラッシュ 再開');
+    await d.click('ボスラッシュ再開');
     await d.flush();
     await attack(d, '試験の剣', () => d.text().includes('完 全 踏 破'));
     const m = d.readJSON(SAVE_KEY);
@@ -286,14 +286,14 @@ async function main() {
 
     const run = rushRun(0, { enemies: [bossOf('B', { hp: 5000 })], rush: { idx: 0, atk: 0.10, dr: 0, hp: 0, choices: null, picked: false } });
     const d = await boot(meta({ skills: { rushAtk1: true } }), { rush: run });
-    await d.click('ボスラッシュ 再開'); await d.flush();
+    await d.click('ボスラッシュ再開'); await d.flush();
     await d.click('試験の剣'); await d.flush();
     await d.click(d.container.querySelectorAll('.kw-enemy')[0]);
     await d.flushUntil(() => (readRush(d).turn || 1) > 2, { tries: 100 });
     check('rush: +8% skill and +10% buff apply (250)', readRush(d).enemies[0].hp === 5000 - 250, readRush(d).enemies[0].hp);
 
     const dh = await boot(meta({ skills: { rushHp1: true } }), { rush: rushRun(0, { enemies: [bossOf('B')], player: { hp: 72, poison: 0, atkUp: 0, guard: false } }) });
-    await dh.click('ボスラッシュ 再開'); await dh.flush();
+    await dh.click('ボスラッシュ再開'); await dh.flush();
     check('rush: max HP +10% (72 -> 79)', dh.text().includes('72 / 79'), dh.container.querySelector('.kw-num') && dh.container.querySelector('.kw-num').textContent);
   }
 
@@ -320,12 +320,12 @@ async function main() {
   // [J] pausing a rush keeps it in its own slot
   {
     const d = await boot(meta(), { rush: rushRun(1, { enemies: [bossOf('B'), enemy('E')] }) });
-    await d.click('ボスラッシュ 再開'); await d.flush();
+    await d.click('ボスラッシュ再開'); await d.flush();
     await d.click('タイトルへ'); await d.flush();
     await d.click('中断してタイトルへ'); await d.flush(60);
-    check('paused: the title offers the rush resume, not the normal one', d.text().includes('ボスラッシュ 再開') && !d.text().includes('層）'));
+    check('paused: the title offers the rush resume, not the normal one', d.text().includes('ボスラッシュ再開') && !d.text().includes('層）'));
     check('rush save kept, normal slot empty', !!readRush(d) && d.readJSON(RUN_SAVE_KEY) === null);
-    await d.click('ボスラッシュ 再開'); await d.flush();
+    await d.click('ボスラッシュ再開'); await d.flush();
     check('resumed into the same fight', d.container.querySelectorAll('.kw-enemy').length === 2);
   }
 

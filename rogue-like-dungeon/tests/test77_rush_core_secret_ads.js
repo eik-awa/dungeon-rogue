@@ -33,7 +33,7 @@ async function boot(m, rush, run) {
   if (run) d.seed(RUN_SAVE_KEY, run);
   await d.mount();
   await d.flush();
-  await d.click('ボスラッシュ 再開');
+  await d.click('ボスラッシュ再開');
   await d.flush();
   return d;
 }
@@ -244,7 +244,7 @@ async function main() {
     const d2 = makeDriver();
     d2.seed(SAVE_KEY, meta()); d2.seed(RUSH_KEY, readRush(d));
     await d2.mount(); await d2.flush();
-    await d2.click('ボスラッシュ 再開'); await d2.flush();
+    await d2.click('ボスラッシュ再開'); await d2.flush();
     check('resume while on the offer restores the offer', d2.text().includes('広告を見て復活'));
   }
 

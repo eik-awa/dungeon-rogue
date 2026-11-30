@@ -34,8 +34,9 @@ async function testAliveSavedRun() {
   console.log('[alive] 再開 present:', t.includes('再開'));
   console.log('[alive] primary "続ける" CTA absent:', !t.includes('第3章から続ける'));
   console.log('[alive] 放棄 absent:', !t.includes('放棄'));
-  console.log('[alive] 章を選ぶ still present (safe warp):', t.includes('章を選ぶ'));
-  return t.includes('再開') && !t.includes('第3章から続ける') && !t.includes('放棄') && t.includes('章を選ぶ');
+  const redo = d.container.querySelector('[data-act="chapter-redo"]');
+  console.log('[alive] やり直す(chapter warp) present on the resume row:', !!redo && redo.textContent === 'やり直す');
+  return t.includes('再開') && !t.includes('第3章から続ける') && !t.includes('放棄') && !!redo;
 }
 
 async function testDeadSavedRun() {

@@ -27,9 +27,9 @@ async function main() {
 
   console.log('[1] 再開 present (alive run detected):', d.text().includes('再開'));
 
-  await d.click('章を選ぶ');
+  await d.click(d.container.querySelector('[data-act="chapter-redo"]'));
   await d.flush();
-  console.log('[2] chapter picker open:', d.text().includes('章 を 選 ぶ'));
+  console.log('[2] chapter picker open:', d.text().includes('章を選んでやり直す'));
 
   const ch2Btn = d.findButtonContaining('茸の湿原');
   console.log('[3] chapter 2 button found and enabled:', !!ch2Btn);
