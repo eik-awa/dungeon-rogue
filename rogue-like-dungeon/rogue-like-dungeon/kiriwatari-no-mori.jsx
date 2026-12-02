@@ -2237,7 +2237,7 @@ function EnemyInfoSheet({ e, onClose }) {
 }
 
 function EnemyCard({ e, disc, pending, hitId, floats, onAttack, compact, onInfo }) {
-  const { handlers: pressHandlers, consumedLong } = useLongPress(onInfo ? () => onInfo(e.id) : null);
+  const tap = useBattleTap(() => { if (pending && e.hp > 0) onAttack(pending, e.id); }, onInfo ? () => onInfo(e.id) : null);
   const d = disc[e.bookId] || { w: [], r: [] };
   const known = [...(e.weak || []), ...(e.resist || [])];
   const revealed = e.rare || e.boss ? { w: e.weak, r: e.resist } : d;
@@ -2249,8 +2249,7 @@ function EnemyCard({ e, disc, pending, hitId, floats, onAttack, compact, onInfo 
   return (
     <div
       className={`kw-panel kw-enemy ${e.hp <= 0 ? "dead" : ""} ${e.rare ? "rare" : ""} ${e.boss ? "boss" : ""} ${pending ? "targetable" : ""} ${goodTarget ? "goodTarget" : ""} ${badTarget ? "badTarget" : ""} ${hitId === e.id ? "hit" : ""}`}
-      {...pressHandlers}
-      onClick={() => { if (consumedLong()) return; if (pending && e.hp > 0) onAttack(pending, e.id); }}
+      {...tap}
       role="button" aria-label={`${e.name}を狙う`} data-enemy-id={e.id}
     >
       {myFloats.map((f, i) => (
@@ -2286,10 +2285,8 @@ function EnemyCard({ e, disc, pending, hitId, floats, onAttack, compact, onInfo 
    イベントは外側の div で受ける。名前は読み上げ/検索用に視覚的に隠して残す。 */
 const LONG_PRESS_MS = 450;
 function WeaponCard({ w, g, onAttack, onSelect, onInfo }) {
-  const timer = useRef(null);
-  const longFired = useRef(false);
-  const clearTimer = () => { if (timer.current) { clearTimeout(timer.current); timer.current = null; } };
-  useEffect(() => clearTimer, []);
+  // タップの中身(tapWeapon)は下で決める。イベントが来るのは描画のあとなので、ここで参照してよい
+  const tap = useBattleTap(() => tapWeapon(), () => { if (w) onInfo(w); });
   if (!w) return (
     <div className="kw-wslot">
       <div className="kw-panel kw-wcard empty"><span className="kw-wtype">空き</span></div>
@@ -2301,27 +2298,21 @@ function WeaponCard({ w, g, onAttack, onSelect, onInfo }) {
   const usable = g.phase === "battle" && !g.busy && cd === 0;
   const aoe = w.type === "book" || w.type === "instrument";
   const selected = g.pending?.id === w.id;
+  function tapWeapon() {
+    if (!usable) return;
+    if (aoe) onAttack(w, null);
+    else if (g.enemies.filter((e) => e.hp > 0).length === 1) onAttack(w, g.enemies.find((e) => e.hp > 0).id);
+    else onSelect(w);
+  }
+  // クールダウン中は button が無効でも長押しできるよう、イベントは外側の div で受ける
+  const { onClick: tapClick, ...slotHandlers } = tap;
   return (
-    <div className="kw-wslot"
-      onPointerDown={() => {
-        longFired.current = false;
-        clearTimer();
-        timer.current = setTimeout(() => { timer.current = null; longFired.current = true; onInfo(w); }, LONG_PRESS_MS);
-      }}
-      onPointerUp={clearTimer}
-      onPointerLeave={() => { clearTimer(); longFired.current = false; }} onPointerCancel={() => { clearTimer(); longFired.current = false; }}
-      onContextMenu={(e) => e.preventDefault()}>
+    <div className="kw-wslot" {...slotHandlers}>
       <button className={`kw-panel kw-wcard ${selected ? "selected" : ""}`}
         disabled={!usable}
         aria-label={`${w.name} 攻${w.atk} ${t.dmgType}属性`}
         style={{ boxShadow: selected ? undefined : r.glow, borderColor: r.color }}
-        onClick={() => {
-          if (longFired.current) { longFired.current = false; return; }
-          if (!usable) return;
-          if (aoe) onAttack(w, null);
-          else if (g.enemies.filter((e) => e.hp > 0).length === 1) onAttack(w, g.enemies.find((e) => e.hp > 0).id);
-          else onSelect(w);
-        }}
+        onClick={tapClick}
       >
         {cd > 0 && <span className="kw-wcd">{cd}</span>}
         <AssetIcon assetId={w.asset} size={28} color={r.color} />
@@ -2355,6 +2346,51 @@ function WeaponBrief({ w, withType }) {
 function WeaponPressNote({ drops }) {
   if (!drops.some((d) => d.kind === "weapon")) return null;
   return <div className="kw-sub" style={{ gridColumn: "1 / -1", fontSize: 11.5, textAlign: "center" }}>武器を長押しすると、詳細が見られます。</div>;
+}
+
+/* 戦闘の武器と敵の札のタップ。指で触ったときは、指を離した札(pointerup)でタップを決める。
+   iOS は、2本の指が少し重なるくらい素早く「武器→敵」と押すと、click を2本の指の間の位置で合成することがあり、
+   押していない敵の札で攻撃が始まることがあった。pointerup は指を置いた札に届くので、押した札が確実に分かる。
+   指のときに後から来る click は、全ての札で一定時間無視する(別の札に合成された click で二重に動かない)。
+   マウス・キーボード(読み上げ)・テストの click は、これまでどおり onClick で受ける。 */
+const TAP_SLOP_PX = 14;          // これより指が動いたら、タップではない(スクロールなど)
+const TOUCH_CLICK_IGNORE_MS = 700; // 指のタップのあと、この間に来る click は無視する
+let lastTouchTapAt = 0;
+function useBattleTap(onTap, onLong) {
+  const timer = useRef(null);
+  const down = useRef(null);
+  const longFired = useRef(false);
+  const clearTimer = () => { if (timer.current) { clearTimeout(timer.current); timer.current = null; } };
+  useEffect(() => clearTimer, []);
+  return {
+    onPointerDown: (ev) => {
+      longFired.current = false;
+      down.current = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, touch: ev.pointerType === "touch" };
+      clearTimer();
+      if (onLong) timer.current = setTimeout(() => { timer.current = null; longFired.current = true; onLong(); }, LONG_PRESS_MS);
+    },
+    onPointerMove: (ev) => {
+      const d = down.current;
+      if (d && d.id === ev.pointerId && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) > TAP_SLOP_PX) { down.current = null; clearTimer(); }
+    },
+    onPointerUp: (ev) => {
+      clearTimer();
+      const d = down.current;
+      down.current = null;
+      if (!d || d.id !== ev.pointerId || !d.touch) return;
+      lastTouchTapAt = Date.now(); // 長押しのあとも、続く click で動かないように記録する
+      if (longFired.current) return;
+      onTap();
+    },
+    onPointerLeave: (ev) => { if (!down.current || down.current.id === ev.pointerId) clearTimer(); },
+    onPointerCancel: () => { clearTimer(); down.current = null; },
+    onContextMenu: (e) => e.preventDefault(),
+    onClick: () => {
+      if (longFired.current) { longFired.current = false; return; }
+      if (Date.now() - lastTouchTapAt < TOUCH_CLICK_IGNORE_MS) return;
+      onTap();
+    },
+  };
 }
 
 /* 長押しの共通処理。handlers を要素に付け、onClick の先頭で consumedLong() が true なら何もしない(長押しの後のタップ扱いを防ぐ) */
@@ -4622,7 +4658,6 @@ export default function KiriwatariNoMori() {
   async function attackWith(weapon, targetId) {
     const st0 = gRef.current;
     if (st0.busy || st0.phase !== "battle") return;
-    playAttackSound();
     const t = WEAPON_TYPES[weapon.type];
     const ench = weapon.ench && ENCHANTS[weapon.ench] ? weapon.ench : null;
     const enchV = ench ? enchantValueOf(weapon) : 0; // 段階込みの効果値
@@ -4645,8 +4680,13 @@ export default function KiriwatariNoMori() {
     const lifestealPct = skillEffectTotal(meta?.skills, "lifestealPct", (e) => e.element === t.dmgType);
     const vampirePct = ench === "vampire" ? enchV : 0;
     let dmgDealtThisAction = 0;
-    const aimed = enemies.find((e) => e.id === targetId && e.hp > 0) || enemies.find((e) => e.hp > 0);
+    // 狙った敵(targetId)がいない・倒れているときは、ほかの敵を代わりに攻撃しない(押した敵と違う敵を攻撃しないため)。
+    // 武器の選択は残すので、もう一度敵を選べる。全体攻撃(targetId なし)だけ、生きている先頭の敵を起点にする。
+    const aimed = targetId != null
+      ? enemies.find((e) => e.id === targetId && e.hp > 0)
+      : enemies.find((e) => e.hp > 0);
     if (!aimed) return;
+    playAttackSound();
     // 変異「かばう」: 単体攻撃は、かばう敵が代わりに受ける
     const target = guardRedirect(enemies, aimed, weapon.type);
     const floats = [];
@@ -4805,6 +4845,7 @@ export default function KiriwatariNoMori() {
     // 攻撃が成立したここで世代を進める(!target 等の早期 return では進めない・S2-2 回帰対策)
     const mySeq = ++seqRef.current;
     setG(s);
+    gRef.current = s; // 同じ瞬間に届いた別の札のタップが、攻撃中(busy)を見て止まるように、ref もすぐ合わせる
     // 発見情報を保存(S-1: metaRef.current を土台にする。この関数が始まった時点の meta
     // クロージャは、戦闘中に別経路で更新された可能性のある最新の meta を反映していないため)。
     updateMeta({ discovered });
