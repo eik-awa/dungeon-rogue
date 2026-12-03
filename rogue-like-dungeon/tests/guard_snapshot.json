@@ -1,0 +1,17 @@
+{
+  "dewGrantSites": [
+    "dewBank: (meta.dewBank || 0) + refund",
+    "dewBank: (mr.dewBank || 0) + bonus",
+    "dewBank: (m.dewBank || 0) + COMPENSATION_DEW_AMOUNT",
+    "dewBank: (m.dewBank || 0) + crystals",
+    "dewBank: (m.dewBank || 0) + dewCount",
+    "dewBank: (m.dewBank || 0) + 1",
+    "dewBank: (m.dewBank || 0) + 1"
+  ],
+  "REWARD_AD_DAILY_LIMIT": "const REWARD_AD_DAILY_LIMIT = 5;",
+  "COMPENSATION_DEW_AMOUNT": "const COMPENSATION_DEW_AMOUNT = 5;",
+  "RARE_CHANCE_BY_STAGE": "const RARE_CHANCE_BY_STAGE = [0.08, 0.09, 0.10, 0.11, 0.12, 0.14, 0.16, 0.18, 0.20, 0.22];",
+  "SHRINE_SLOTS": "const SHRINE_SLOTS = [ { id: \"morning\", label: \"朝\", from: 5, to: 11 }, { id: \"noon\", label: \"昼\", from: 11, to: 17 }, { id: \"night\", label: \"夜\", from: 17, to: 29 }, ];",
+  "RUSH": "const RUSH = { bosses: 10, statFloorBase: 56, statFloorStep: 4.9, bossHpK: 1.76, bossHpKStep: 0.1, bossAtkK: 1.04, bossAtkKStep: 0.04, escortBase: 1, escortPerBoss: 0.6, escortMax: 6, escortHpK: 0.6, escortAtkK: 0.52, debuffEvery: 3, bossDebuffs: [[\"seal\"], [\"seal\"], [\"bag\"], [\"seal\", \"weak\"], [\"bag\", \"guard\"], [\"seal\", \"guard\"], [\"bag\", \"seal\", \"weak\"], [\"seal\", \"bag\", \"guard\"], [\"seal\", \"bag\", \"guard\", \"weak\"], [\"seal\", \"bag\", \"guard\", \"weak\", \"poison\"]], restHealPct: 0.35, choices: 3, buffAtk: 0.08, buffDr: 0.06, buffHp: 0.08, buffHeal: 0.30, drMax: 0.6, rewardTiers: [{ from: 7, crystals: 3 }, { from: 3, crystals: 2 }, { from: 0, crystals: 1 }], dailyLimit: 3, respawnEvery: 4, respawnHpPct: 0.6, startItems: [\"berryBig\", \"berryBig\", \"spore\", \"bomb\", \"bomb\"], cores: [\"dagger\", \"spear\", \"bow\", \"staff\", \"axe\", \"instrument\", \"book\", \"greatsword\", \"staff\", \"bow\"], coreShield: 0.4, coreHit: 1.5, coreOpen: 2, loanKeep: 0.9, secretIdx: 10, secretHpK: 3.5, secretAtkK: 1.1, secretPhase2: 0.6, secretPhase3: 0.3, secretHeal: 0.35, secretBuffK: 1.25, cloneHpK: 1.0, cloneAtkK: 0.6, multiHitDecay: 0.12, multiHitMin: 0.5, phaseCapPct: 0.6, reviveHpPct: 0.6, adCrystalPct: 1.0, };",
+  "BALANCE": "const BALANCE = { playerHp: 72, enemyHpBase: 15, enemyHpPerFloor: 7, enemyAtkBase: 4, enemyAtkPerFloor: 1.05, enemyStageMult: 0.14, bossHpMult: 3.4, bossHpMultStep: 0.62, bossAtkMult: 1.3, bossAtkMultStep: 0.09, bossDefBase: 3, bossDefStep: 2.4, weaponGrowth: 0.09, armorDefGrowth: 0.25, armorHpGrowth: 0.06, chestDewChance: 0.06, affWeak: 1.6, affResist: 0.5, };"
+}
