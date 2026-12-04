@@ -1076,6 +1076,8 @@ const SHRINE_DEFAULT = {
 const EVENT_PERIODS = [
   { start: "2026-12-11", last: "2026-12-17", name: "新作『深海戦航』配信記念",
     featured: "deep-sea", featuredNote: "記念の新作。隊を組んで深海の底へ潜る" },
+  { start: "2026-12-18", last: "2026-12-24", name: "聖夜の祠",
+    featured: null, featuredNote: null },
   { start: "2026-12-25", last: "2027-01-03", name: "年末年始の祠開き",
     featured: null, featuredNote: null },
 ].map((p) => ({
