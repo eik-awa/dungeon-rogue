@@ -47,6 +47,7 @@ struct GameWebView: UIViewRepresentable {
         config.userContentController.add(proxy, name: "progress")
         config.userContentController.add(proxy, name: "rewardAd")
         config.userContentController.add(proxy, name: "privacy")
+        config.userContentController.add(proxy, name: "share")
 
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = context.coordinator
@@ -157,6 +158,15 @@ struct GameWebView: UIViewRepresentable {
                 else { return }
                 DispatchQueue.main.async {
                     UIApplication.shared.open(url)
+                }
+            case "share":
+                // 結果の共有(報酬なし)。文と App Store のリンクを共有シートに渡す。
+                guard let body = message.body as? [String: Any],
+                      let text = body["text"] as? String, !text.isEmpty else { return }
+                let url = (body["url"] as? String).flatMap(URL.init(string:)).flatMap { $0.scheme == "https" ? $0 : nil }
+                let webView = message.webView
+                DispatchQueue.main.async {
+                    ShareSheet.present(text: String(text.prefix(280)), url: url, from: webView)
                 }
             case "progress":
                 guard let body = message.body as? [String: Any],
@@ -328,6 +338,11 @@ struct GameWebView: UIViewRepresentable {
                     "applied": (body["applied"] as? Bool) ?? false ? 1 : 0,
                     "resumed": (body["resumed"] as? Bool) ?? false ? 1 : 0,
                 ])
+            case "share_tap":
+                // 共有ボタンが押された場面。書き出しで場面ごとに数えられるよう、イベント名を分ける
+                let from = str("from")
+                guard ["dead", "rush", "ending"].contains(from) else { break }
+                Analytics.logEvent("share_tap_\(from)", parameters: nil)
             case "other_app_open":
                 // ほかのアプリへの送客(設定の一覧・記念イベントの紹介)。どのアプリを、どこから開いたか
                 Analytics.logEvent("other_app_open", parameters: [
@@ -588,5 +603,24 @@ final class GameSchemeHandler: NSObject, WKURLSchemeHandler {
           font:14px/1.7 -apple-system,sans-serif;padding:24px;}</style>
         </head><body>\(message)</body></html>
         """
+    }
+}
+
+/// 結果の共有シート。WKWebView の載っている画面の一番上から出す。iPad では画面の中央から出す。
+enum ShareSheet {
+    static func present(text: String, url: URL?, from webView: WKWebView?) {
+        guard let webView, var top = webView.window?.rootViewController else { return }
+        while let next = top.presentedViewController { top = next }
+        // 共有シートや広告がすでに出ているときは重ねない
+        if top is UIActivityViewController { return }
+        var items: [Any] = [text]
+        if let url { items.append(url) }
+        let activity = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        if let pop = activity.popoverPresentationController {
+            pop.sourceView = webView
+            pop.sourceRect = CGRect(x: webView.bounds.midX, y: webView.bounds.midY, width: 0, height: 0)
+            pop.permittedArrowDirections = []
+        }
+        top.present(activity, animated: true)
     }
 }
