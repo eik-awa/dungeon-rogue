@@ -3729,12 +3729,21 @@ export default function KiriwatariNoMori() {
   // setTimeout ではなく「依頼時刻 + 定期チェック」にしているのは、テスト環境が setTimeout を即時発火に
   // 差し替えているため(本番の挙動は同じ)。
   const rewardAdAskedAtRef = useRef(0);
+  // 広告の表示が始まったか(ネイティブの __onRewardAdShowing__)。表示が始まった後は再生時間なので
+  // 見張りで打ち切らない。打ち切った後に届いた視聴完了も受け付けるため、打ち切った依頼を覚えておく。
+  // (深海戦航で、見張りが再生時間まで数えて報酬が一度も付かない不具合が実際に起きたため)
+  const rewardAdShowingRef = useRef(false);
+  const rewardAdLateRef = useRef(null);
   const REWARD_AD_WATCHDOG_MS = 180000;
+  const trackReward = (event, params) => {
+    try { window.webkit?.messageHandlers?.progress?.postMessage({ event, ...params }); } catch (_) {}
+  };
   useEffect(() => {
     const id = setInterval(() => {
       const askedAt = rewardAdAskedAtRef.current;
-      if (!askedAt || Date.now() - askedAt < REWARD_AD_WATCHDOG_MS) return;
+      if (!askedAt || rewardAdShowingRef.current || Date.now() - askedAt < REWARD_AD_WATCHDOG_MS) return;
       rewardAdAskedAtRef.current = 0;
+      rewardAdLateRef.current = gRef.current.rewardAdPending || null;
       setG((s) => (s.rewardAdPending
         ? { ...s, rewardAdPending: null, dewAdOffer: false, rewardAdFailedAt: Date.now(), rewardAdFailReason: "timeout" }
         : s));
@@ -3748,6 +3757,8 @@ export default function KiriwatariNoMori() {
     // リトライ時に前回の失敗エラーを消す
     setG((s) => ({ ...s, rewardAdPending: contextId, rewardAdFailedAt: null, rewardAdFailReason: null }));
     rewardAdAskedAtRef.current = Date.now();
+    rewardAdShowingRef.current = false;
+    rewardAdLateRef.current = null;
     try { window.webkit?.messageHandlers?.rewardAd?.postMessage({ action: "show", context: contextId }); } catch (_) {
       setG((s) => (s.rewardAdPending === contextId ? { ...s, rewardAdPending: null } : s));
     }
@@ -3775,13 +3786,28 @@ export default function KiriwatariNoMori() {
   // result は "rewarded" | "dismissed" | "nofill" | "nonetwork" | "unavailable" | "timeout"
   // (旧 boolean も許容・S1-5)。
   useEffect(() => {
+    window.__onRewardAdShowing__ = (contextId) => {
+      if (gRef.current.rewardAdPending === contextId) rewardAdShowingRef.current = true;
+    };
     window.__onRewardAdResult__ = (contextId, result) => {
-      const s0 = gRef.current;
-      if (s0.rewardAdPending !== contextId) return; // 別画面に移動済みなら無視
-      rewardAdAskedAtRef.current = 0;
       const r = result === true ? "rewarded"
               : result === false ? "unavailable"
               : String(result || "unavailable");
+      let s0 = gRef.current;
+      if (s0.rewardAdPending !== contextId) {
+        // 見張りで打ち切った後に届いた視聴完了は受け付ける(実際に最後まで見ているため)。
+        if (r === "rewarded" && rewardAdLateRef.current === contextId && !s0.rewardAdPending) {
+          s0 = { ...s0, rewardAdPending: contextId, rewardAdFailedAt: null, rewardAdFailReason: null };
+          gRef.current = s0;
+          setG(s0);
+        } else {
+          if (r === "rewarded") trackReward("reward_lost", { context: contextId, reason: "not_pending" });
+          return; // 別画面に移動済みなら無視
+        }
+      }
+      rewardAdAskedAtRef.current = 0;
+      rewardAdShowingRef.current = false;
+      rewardAdLateRef.current = null;
       try {
         window.webkit?.messageHandlers?.progress?.postMessage({ event: "reward_ad_result", context: contextId, result: r });
       } catch (_) {}
@@ -3805,6 +3831,7 @@ export default function KiriwatariNoMori() {
       // null のまま flushSaveRun が一度も呼ばれない(広告の報酬がライブ表示のみに留まり
       // 保存されない)ケースが確認された。gRef.current から同期的に読み、素の値で setG する
       // 安全な形(useItem/equipItem と同じパターン)に統一する。
+      let granted = false;
       if (contextId === "dew") {
         // 広告の報酬は袋に直接入れて即保存する。ドロップに置くと、回収前に
         // アプリを終了された場合に消えてしまう(視聴回数だけ消費される)。
@@ -3819,6 +3846,7 @@ export default function KiriwatariNoMori() {
           setG(ns);
           gRef.current = ns;
           flushSaveRun(ns);
+          granted = true;
         }
       } else if (contextId === "revive") {
         const s0 = gRef.current;
@@ -3832,6 +3860,7 @@ export default function KiriwatariNoMori() {
           setG(ns);
           gRef.current = ns;
           flushSaveRun(ns); // 復活後の状態を即保存(再起動しても復活が反映される)
+          granted = true;
         }
       } else if (contextId === "rushRevive") {
         // ボスラッシュ: 復活オファー画面のままのときだけ。HPを一部取り戻し、その戦いを続ける(1挑戦に1度)。
@@ -3845,6 +3874,7 @@ export default function KiriwatariNoMori() {
           setG(ns);
           gRef.current = ns;
           flushSaveRun(ns);
+          granted = true;
         }
       } else if (contextId === "rushCrystal") {
         // ボスラッシュの結果: 精の結晶を追加で受け取る(1回)。
@@ -3856,6 +3886,7 @@ export default function KiriwatariNoMori() {
           const ns = { ...s0, rewardAdPending: null, rushResult: { ...rr, adClaimed: true, adBonus: bonus } };
           setG(ns);
           gRef.current = ns;
+          granted = true;
         }
       } else if (contextId === "eventDew") {
         const s0 = gRef.current;
@@ -3871,10 +3902,13 @@ export default function KiriwatariNoMori() {
             ...mr,
             eventReward: { ...(mr.eventReward || {}), converted: mr.eventReward?.converted ?? converted, reward2x: true },
           }));
+          granted = true;
         }
       }
+      // 計測: 視聴完了で報酬を渡せたか。ネイティブの reward_ad_completed と突き合わせて検知する。
+      trackReward(granted ? "reward_granted" : "reward_lost", granted ? { context: contextId } : { context: contextId, reason: "screen_changed" });
     };
-    return () => { delete window.__onRewardAdResult__; };
+    return () => { delete window.__onRewardAdResult__; delete window.__onRewardAdShowing__; };
   }, []);
 
   function toggleSleep() {
