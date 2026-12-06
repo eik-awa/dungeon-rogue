@@ -168,7 +168,14 @@ struct GameWebView: UIViewRepresentable {
                       ["dew", "revive", "eventDew", "rushRevive", "rushCrystal"].contains(context) else { return }
                 let webView = message.webView
                 DispatchQueue.main.async {
-                    RewardedAdController.shared.show { result in
+                    RewardedAdController.shared.show(onShowStart: {
+                        // 広告の表示が始まった合図。JS 側はここから先の「結果待ちの見張り」を止める。
+                        let js = "window.__onRewardAdShowing__ && window.__onRewardAdShowing__('\(context)')"
+                        webView?.evaluateJavaScript(js, completionHandler: nil)
+                    }) { result in
+                        // 広告SDKが視聴完了を返した回数。ゲーム側の reward_granted と突き合わせ、
+                        // 視聴完了したのに報酬が渡っていないことをレポートで検知する。
+                        if result == .rewarded { Analytics.logEvent("reward_ad_completed", parameters: ["context": context]) }
                         // 結果は "rewarded" | "dismissed" | "unavailable" | "timeout"。
                         // JS 側は文字列・旧 boolean の双方を解釈できる(S1-5)。
                         let js = "window.__onRewardAdResult__ && window.__onRewardAdResult__('\(context)', '\(result.rawValue)')"
@@ -307,6 +314,9 @@ struct GameWebView: UIViewRepresentable {
                 if let clears = body["clears"] as? Int {
                     Analytics.setUserProperty(String(clears), forName: "total_clears")
                 }
+            case "reward_granted", "reward_lost":
+                // 視聴完了した広告の報酬を渡せたか(ネイティブの reward_ad_completed と突き合わせる)。
+                Analytics.logEvent(event, parameters: ["context": str("context"), "reason": str("reason")])
             case "reward_ad_result":
                 // リワード広告の視聴結果(不具合①の計測・S2-6)。
                 Analytics.logEvent("reward_ad_result", parameters: [
