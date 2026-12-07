@@ -580,18 +580,26 @@ const floorLabel = (floor) => `${stageOf(floor) + 1}-${floorInStage(floor)}`;
 const SHARE_FROMS = ["dead", "rush", "ending"];
 const SHARE_TAGS = "#ダンジョンローグ #ローグライク";
 const shareUrl = () => `https://apps.apple.com/jp/app/id${APP_STORE_ID}`;
+// 見た人が「どんなゲームか」と「自分もやってみたい」が分かるよう、結果の1行に誘いの1行を足す。
+// X の上限(全角140字)に、ハッシュタグとリンクを足しても収まる長さにする(test103 で確かめる)。
 function shareTextOf(from, info = {}) {
   if (from === "dead") {
     const f = Math.max(1, info.floor || 1);
     const best = Math.max(f, info.bestFloor || 1);
-    return `ダンジョンローグで第${stageOf(f) + 1}章「${STAGES[stageOf(f)].name}」の${floorLabel(f)}層で倒れた。最深は${floorLabel(best)}層。`;
+    const head = `ダンジョンローグ、第${stageOf(f) + 1}章「${STAGES[stageOf(f)].name}」の`;
+    const line = f >= best
+      ? `${head}${floorLabel(f)}層まで潜った。自己最深を更新!`
+      : `${head}${floorLabel(f)}層で力尽きた…(最深は${floorLabel(best)}層)`;
+    return `${line}\n倒れても武器を次の命へ継いで、また潜る。全10章・百層のダンジョン、あなたはどこまで行ける?`;
   }
   if (from === "rush") {
-    return info.cleared
-      ? "ダンジョンローグのボスラッシュを完全踏破した!"
-      : `ダンジョンローグのボスラッシュで、ボスを${info.defeated || 0}体倒した。`;
+    if (info.cleared) return `ダンジョンローグのボスラッシュ、${RUSH.bosses}体のボスとの連戦を完全踏破!\nあなたは${RUSH.bosses}体、続けて倒せる?`;
+    const n = Math.max(0, info.defeated || 0);
+    return n > 0
+      ? `ダンジョンローグのボスラッシュで、${RUSH.bosses}体中${n}体を撃破。\n次の1体が越えられない…。あなたは何体倒せる?`
+      : `ダンジョンローグのボスラッシュ、1体目に阻まれた…。\n${RUSH.bosses}体のボスとの連戦、あなたは何体倒せる?`;
   }
-  return `ダンジョンローグの百層を踏破した!(${Math.max(1, info.clears || 1)}回目)`;
+  return `ダンジョンローグ、百層のダンジョンを踏破した!(${Math.max(1, info.clears || 1)}回目)\n倒れても武器を継いで潜り直す、縦画面のローグライク。あなたも最初の一層から。`;
 }
 
 /* ------------------------------------------------------------
