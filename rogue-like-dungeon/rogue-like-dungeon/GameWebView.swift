@@ -15,6 +15,7 @@
 import SwiftUI
 import WebKit
 import StoreKit
+import Combine
 import AVFoundation
 import FirebaseAnalytics
 
@@ -47,6 +48,7 @@ struct GameWebView: UIViewRepresentable {
         config.userContentController.add(proxy, name: "progress")
         config.userContentController.add(proxy, name: "rewardAd")
         config.userContentController.add(proxy, name: "privacy")
+        config.userContentController.add(proxy, name: "iap")
 
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = context.coordinator
@@ -68,6 +70,8 @@ struct GameWebView: UIViewRepresentable {
         var onReady: (() -> Void)?
         /// appReady を送ってきた WebView。同意設定の表示可否を後から送り直すために保持する(弱参照)。
         private weak var readyWebView: WKWebView?
+        /// 「バナー広告を消す」の状態の変化を JS に送り続けるための購読
+        private var iapCancellable: AnyCancellable?
         private var observingConsent = false
 
         init(onReady: (() -> Void)? = nil) {
@@ -93,6 +97,29 @@ struct GameWebView: UIViewRepresentable {
             let applicable = ConsentManager.shared.isRegulationApplicable
             let js = "window.__setConsentApplicable__ && window.__setConsentApplicable__(\(applicable))"
             readyWebView?.evaluateJavaScript(js, completionHandler: nil)
+        }
+
+        /// 「バナー広告を消す」の状態(買ったか・値段・途中か・一言)を JS に知らせる。
+        /// JS 側はこれを受け取ってはじめて、設定に「広告」の節を出す(ブラウザ版では出ない)。
+        private func pushIapState() {
+            let store = BannerRemovalStore.shared
+            let state: [String: Any] = [
+                "removed": store.isBannerRemoved,
+                "price": store.displayPrice ?? NSNull(),
+                "busy": store.busy,
+                "message": store.message ?? NSNull(),
+            ]
+            guard let data = try? JSONSerialization.data(withJSONObject: state),
+                  let json = String(data: data, encoding: .utf8) else { return }
+            readyWebView?.evaluateJavaScript("window.__onIapState__ && window.__onIapState__(\(json))", completionHandler: nil)
+        }
+
+        private func startObservingIap() {
+            guard iapCancellable == nil else { return }
+            // @Published は値が変わる直前に流れるので、次の周回で読み直してから送る
+            iapCancellable = BannerRemovalStore.shared.objectWillChange
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self] _ in self?.pushIapState() }
         }
 
         /// デバッグ端末なら、設定に「デバッグ」の節を出すよう JS に知らせる
@@ -180,6 +207,25 @@ struct GameWebView: UIViewRepresentable {
                         // JS 側は文字列・旧 boolean の双方を解釈できる(S1-5)。
                         let js = "window.__onRewardAdResult__ && window.__onRewardAdResult__('\(context)', '\(result.rawValue)')"
                         webView?.evaluateJavaScript(js, completionHandler: nil)
+                    }
+                }
+            case "iap":
+                // 設定画面の「バナー広告を消す」「購入を復元」。state は今の状態を聞くだけ
+                guard let body = message.body as? [String: Any],
+                      let action = body["action"] as? String else { return }
+                let webView = message.webView
+                DispatchQueue.main.async {
+                    if self.readyWebView == nil { self.readyWebView = webView }
+                    self.startObservingIap()
+                    switch action {
+                    case "state":
+                        self.pushIapState()
+                    case "buy":
+                        Task { await BannerRemovalStore.shared.purchase() }
+                    case "restore":
+                        Task { await BannerRemovalStore.shared.restore() }
+                    default:
+                        break
                     }
                 }
             case "privacy":

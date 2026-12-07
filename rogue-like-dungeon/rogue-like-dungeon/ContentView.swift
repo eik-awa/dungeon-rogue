@@ -11,14 +11,18 @@ struct ContentView: View {
     // LevelPlay Dashboard の Ad Units(Placements)で発行されたバナー広告の ID。
     private let adUnitID = "r8t6g9flx8vpz74y"
     @State private var gameReady = false
+    /// 「バナー広告を消す」を買った人には、画面下のバナーを出さない(リワード広告はそのまま)。
+    @ObservedObject private var bannerStore = BannerRemovalStore.shared
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         ZStack {
             VStack(spacing: 0) {
                 GameWebView(onReady: { gameReady = true })
-                AdBannerView(adUnitID: adUnitID)
-                    .frame(height: 50)
+                if !bannerStore.isBannerRemoved {
+                    AdBannerView(adUnitID: adUnitID)
+                        .frame(height: 50)
+                }
             }
             .background(Color(red: 0x0a / 255, green: 0x12 / 255, blue: 0x0e / 255))
             .ignoresSafeArea(.container, edges: .top)
@@ -38,6 +42,7 @@ struct ContentView: View {
         .animation(.easeOut(duration: 0.6), value: gameReady)
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
+            BannerRemovalStore.shared.start()
         }
         .task {
             // JSX の初回トランスパイルが遅い端末/コールドスタートでスプラッシュが
