@@ -26,6 +26,7 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
+				RemoveBanner.storekit,
 			);
 			target = C2B762EE2FFE65F700E7C6CA /* rogue-like-dungeon */;
 		};
