@@ -2740,7 +2740,8 @@ function OtherAppCard({ app, from, openURL }) {
 
 function SettingsOverlay({ onClose, bgmVolume, seVolume, changeBgmVolume, changeSeVolume,
                            sleepDisabled, toggleSleep, openURL, manageConsent, consentApplicable, cssClass,
-                           meta, toggleMetaFlag, debugDevice, debugReview, debugResetReview, eventPreview, previewEvent }) {
+                           meta, toggleMetaFlag, debugDevice, debugReview, debugResetReview, eventPreview, previewEvent,
+                           iap, iapAction }) {
   const rowStyle = { display: "flex", justifyContent: "space-between", alignItems: "center",
                      padding: "8px 0", fontSize: 13, color: "var(--mist)", borderBottom: "1px solid rgba(157,180,166,.08)" };
   const sectionLabel = { fontSize: 11.5, letterSpacing: ".3em", color: "var(--mist)", marginBottom: 10, marginTop: 4 };
@@ -2844,6 +2845,38 @@ function SettingsOverlay({ onClose, bgmVolume, seVolume, changeBgmVolume, change
           <div style={{ fontSize: 11.5, color: "var(--mist)", marginBottom: 10, lineHeight: 1.6 }}>同じ開発者のゲームです。タップすると App Store が開きます。</div>
           {OTHER_APPS.map((a) => <OtherAppCard key={a.slug} app={a} from="settings" openURL={openURL} />)}
         </div>
+
+        {/* 広告(バナー広告を消す買い切り)。アプリの中でだけ出す(ネイティブが状態を知らせてきたとき) */}
+        {iap && (
+          <div className="kw-iap" style={{ marginTop: 24, borderTop: "1px solid rgba(157,180,166,.1)", paddingTop: 16 }}>
+            <div style={sectionLabel}>広告</div>
+            <div style={rowStyle}>
+              <span style={{ letterSpacing: ".05em", maxWidth: 220, lineHeight: 1.6 }}>
+                バナー広告を消す
+                <br />
+                <span style={{ fontSize: 11, color: "var(--mist)" }}>画面下のバナーだけを消します。報酬つきの広告(復活・雫2倍など)は、これまでどおり選べます。</span>
+              </span>
+              {iap.removed ? (
+                <span data-iap="owned" style={{ fontSize: 12, color: "var(--hotaru)", flexShrink: 0 }}>購入済み</span>
+              ) : (
+                <button data-iap="buy" className="kw-btn ghost" style={{ padding: "4px 14px", fontSize: 12, flexShrink: 0 }}
+                  disabled={!!iap.busy} onClick={() => iapAction?.("buy")}>
+                  {iap.price || "購入"}
+                </button>
+              )}
+            </div>
+            <div style={{ ...rowStyle, borderBottom: "none" }}>
+              <span style={{ letterSpacing: ".05em" }}>購入を復元</span>
+              <button data-iap="restore" className="kw-btn ghost" style={{ padding: "4px 14px", fontSize: 12, flexShrink: 0 }}
+                disabled={!!iap.busy} onClick={() => iapAction?.("restore")}>
+                復元
+              </button>
+            </div>
+            {iap.message && (
+              <div data-iap="message" style={{ fontSize: 11.5, color: "var(--hotaru)", lineHeight: 1.6, marginTop: 4 }}>{iap.message}</div>
+            )}
+          </div>
+        )}
 
         {/* プライバシー */}
         <div style={{ marginTop: 24, borderTop: "1px solid rgba(157,180,166,.1)", paddingTop: 16 }}>
@@ -3655,6 +3688,9 @@ export default function KiriwatariNoMori() {
   // デバッグ端末(debug-config.js に登録した端末)なら true。ネイティブが appReady のあとに知らせる。
   // 設定に「デバッグ」の節(レビュー依頼の画面を出す・記録を消す)を出すのに使う。
   const [debugDevice, setDebugDevice] = useState(false);
+  // 「バナー広告を消す」の状態 { removed, price, busy, message }。ネイティブが知らせるまでは null(設定に節を出さない)。
+  // 正しい値はネイティブ(StoreKit)が持つ。meta や保存データには入れない。
+  const [iap, setIap] = useState(null);
   // デバッグ: イベントの確認中なら、その時刻(ms)。null ならいつもの時刻
   const [eventPreview, setEventPreview] = useState(null);
   // 確認中だと分かるように、画面の左上に日付を出す
@@ -3686,12 +3722,14 @@ export default function KiriwatariNoMori() {
   useEffect(() => {
     window.__setConsentApplicable__ = (value) => setConsentApplicable(!!value);
     window.__setDebugDevice__ = (value) => setDebugDevice(!!value);
+    window.__onIapState__ = (st) => setIap(st && typeof st === "object" ? { ...st } : null);
     try { window.webkit?.messageHandlers?.appReady?.postMessage({}); } catch {}
+    try { window.webkit?.messageHandlers?.iap?.postMessage({ action: "state" }); } catch {}
     try {
       const sl = localStorage.getItem("kw-sleep") !== "0";
       window.webkit?.messageHandlers?.settings?.postMessage({ sleep: sl });
     } catch {}
-    return () => { delete window.__setConsentApplicable__; delete window.__setDebugDevice__; };
+    return () => { delete window.__setConsentApplicable__; delete window.__setDebugDevice__; delete window.__onIapState__; };
   }, []);
 
   // 自己ベスト等を Firebase のユーザープロパティへ同期する(起動時・死亡時・章クリア時に発火)
@@ -3719,6 +3757,11 @@ export default function KiriwatariNoMori() {
   };
 
   // GDPR/CCPA: 同意の選択(パーソナライズ広告の許諾・販売しない設定等)を後からやり直せるようにする。
+  // 「バナー広告を消す」の購入・復元。結果は __onIapState__ に届く。
+  const iapAction = (action) => {
+    try { window.webkit?.messageHandlers?.iap?.postMessage({ action }); } catch {}
+  };
+
   const manageConsent = () => {
     try { window.webkit?.messageHandlers?.privacy?.postMessage({ action: "manageConsent" }); } catch {}
   };
@@ -6611,6 +6654,7 @@ export default function KiriwatariNoMori() {
             meta={meta} toggleMetaFlag={toggleMetaFlag}
             debugDevice={debugDevice} debugReview={writeReview} debugResetReview={debugResetReview}
             eventPreview={eventPreview} previewEvent={previewEvent}
+            iap={iap} iapAction={iapAction}
             cssClass=""
           />
         )}
@@ -7942,6 +7986,7 @@ export default function KiriwatariNoMori() {
           meta={meta} toggleMetaFlag={toggleMetaFlag}
             debugDevice={debugDevice} debugReview={writeReview} debugResetReview={debugResetReview}
             eventPreview={eventPreview} previewEvent={previewEvent}
+            iap={iap} iapAction={iapAction}
           cssClass="top"
         />
       )}
