@@ -2845,6 +2845,16 @@ function SettingsOverlay({ onClose, bgmVolume, seVolume, changeBgmVolume, change
           {OTHER_APPS.map((a) => <OtherAppCard key={a.slug} app={a} from="settings" openURL={openURL} />)}
         </div>
 
+        {/* 配信・動画投稿について(文字だけ。状態は持たない) */}
+        <div style={{ marginTop: 24, borderTop: "1px solid rgba(157,180,166,.1)", paddingTop: 16 }}>
+          <div style={sectionLabel}>配信・動画投稿について</div>
+          <div style={{ fontSize: 12, color: "var(--mist)", lineHeight: 1.8 }}>
+            ダンジョンローグのプレイ動画の配信・投稿は、個人・法人を問わず自由です。収益化もしてかまいません。連絡は不要ですが、教えてもらえるとうれしいです。
+            <br />
+            ただし、公序良俗に反する内容や、誰かを傷つける内容を含む配信・投稿はご遠慮ください。
+          </div>
+        </div>
+
         {/* プライバシー */}
         <div style={{ marginTop: 24, borderTop: "1px solid rgba(157,180,166,.1)", paddingTop: 16 }}>
           <div style={sectionLabel}>プライバシー</div>
