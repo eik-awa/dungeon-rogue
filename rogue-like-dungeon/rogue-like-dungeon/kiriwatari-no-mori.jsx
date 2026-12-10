@@ -3655,6 +3655,8 @@ export default function KiriwatariNoMori() {
   // デバッグ端末(debug-config.js に登録した端末)なら true。ネイティブが appReady のあとに知らせる。
   // 設定に「デバッグ」の節(レビュー依頼の画面を出す・記録を消す)を出すのに使う。
   const [debugDevice, setDebugDevice] = useState(false);
+  // Game Center にログインできていれば true(Swift から届く)。タイトルの「ランキング」ボタンを出す(DR-010)
+  const [gameCenterOn, setGameCenterOn] = useState(false);
   // デバッグ: イベントの確認中なら、その時刻(ms)。null ならいつもの時刻
   const [eventPreview, setEventPreview] = useState(null);
   // 確認中だと分かるように、画面の左上に日付を出す
@@ -3686,12 +3688,13 @@ export default function KiriwatariNoMori() {
   useEffect(() => {
     window.__setConsentApplicable__ = (value) => setConsentApplicable(!!value);
     window.__setDebugDevice__ = (value) => setDebugDevice(!!value);
+    window.__setGameCenter__ = (value) => setGameCenterOn(!!value);
     try { window.webkit?.messageHandlers?.appReady?.postMessage({}); } catch {}
     try {
       const sl = localStorage.getItem("kw-sleep") !== "0";
       window.webkit?.messageHandlers?.settings?.postMessage({ sleep: sl });
     } catch {}
-    return () => { delete window.__setConsentApplicable__; delete window.__setDebugDevice__; };
+    return () => { delete window.__setConsentApplicable__; delete window.__setDebugDevice__; delete window.__setGameCenter__; };
   }, []);
 
   // 自己ベスト等を Firebase のユーザープロパティへ同期する(起動時・死亡時・章クリア時に発火)
@@ -3705,6 +3708,21 @@ export default function KiriwatariNoMori() {
       });
     } catch (_) {}
   }, [meta?.bestFloor, meta?.clears]);
+
+  // Game Center へ記録を知らせる(起動時と記録が変わったとき。DR-010)。
+  // 送るかどうか・ログインの確認を出すかどうかは Swift 側が決める(1章のボスを越えるまでは何もしない)。
+  useEffect(() => {
+    if (!meta) return;
+    try {
+      window.webkit?.messageHandlers?.gameCenter?.postMessage({
+        action: "progress",
+        bestFloor: meta.bestFloor || 1,
+        clears: meta.clears || 0,
+        rushBest: meta.rushBest || 0,
+        rushClears: meta.rushClears || 0,
+      });
+    } catch (_) {}
+  }, [meta?.bestFloor, meta?.clears, meta?.rushBest, meta?.rushClears]);
 
   const openURL = (url) => {
     try { window.webkit?.messageHandlers?.openURL?.postMessage({ url }); } catch {}
@@ -4456,6 +4474,7 @@ export default function KiriwatariNoMori() {
     clearRush();
     setSavedRush(null);
     try { window.webkit?.messageHandlers?.progress?.postMessage({ event: "rush_end", defeated, cleared, crystals }); } catch (_) {}
+    try { window.webkit?.messageHandlers?.gameCenter?.postMessage({ action: "rushEnd", defeated }); } catch (_) {}
     const s = {
       ...st, busy: false, phase: "rushOver", pending: null, bag: false,
       player: cleared ? st.player : { ...st.player, hp: 0 },
@@ -5129,6 +5148,7 @@ export default function KiriwatariNoMori() {
       // 章ごとの到達回数(ボス討伐)を Firebase の「イベント」一覧だけで階層別に数えられるよう、
       // 階層ごとに別名のイベントとして送る(weapon_boss_kill と同じタイミング)。
       try { window.webkit?.messageHandlers?.progress?.postMessage({ event: "boss_kill_stage", stage }); } catch (_) {}
+      try { window.webkit?.messageHandlers?.gameCenter?.postMessage({ action: "bossKill", stage }); } catch (_) {}
       if (stage >= 10) {
         // 百層踏破 — エンディング。所持品は全て次の生へ持ち越せるが、次の生が実際に
         // 保持できる上限(武器スロット+防具3+袋の最大数)は超えられないため、価値の高い順に切り詰める。
@@ -6216,6 +6236,12 @@ export default function KiriwatariNoMori() {
             </button>
             <button className="kw-btn ghost" style={{ padding: "8px 16px", fontSize: 13 }}
               onClick={() => setG((s) => ({ ...s, bestiary: true }))}>図鑑</button>
+            {gameCenterOn && (
+              <button className="kw-btn ghost" style={{ padding: "8px 16px", fontSize: 13 }}
+                onClick={() => { try { window.webkit?.messageHandlers?.gameCenter?.postMessage({ action: "open" }); } catch (_) {} }}>
+                ランキング
+              </button>
+            )}
           </div>
           <div className="kw-tmeta" style={{ marginTop: 10, fontSize: 12.5 }}>
             転生 {meta.deaths} 回 ／ 最深 {floorLabel(meta.bestFloor)} ／ 継承枠 {meta.slots}

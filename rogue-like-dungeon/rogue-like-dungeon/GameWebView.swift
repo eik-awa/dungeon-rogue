@@ -47,6 +47,7 @@ struct GameWebView: UIViewRepresentable {
         config.userContentController.add(proxy, name: "progress")
         config.userContentController.add(proxy, name: "rewardAd")
         config.userContentController.add(proxy, name: "privacy")
+        config.userContentController.add(proxy, name: "gameCenter")
 
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = context.coordinator
@@ -181,6 +182,14 @@ struct GameWebView: UIViewRepresentable {
                         let js = "window.__onRewardAdResult__ && window.__onRewardAdResult__('\(context)', '\(result.rawValue)')"
                         webView?.evaluateJavaScript(js, completionHandler: nil)
                     }
+                }
+            case "gameCenter":
+                // Game Center のランキングと実績(DR-010)
+                guard let body = message.body as? [String: Any] else { return }
+                let webView = message.webView
+                DispatchQueue.main.async {
+                    if let webView { GameCenterController.shared.attach(webView) }
+                    GameCenterController.shared.handle(body)
                 }
             case "privacy":
                 guard let body = message.body as? [String: Any],
