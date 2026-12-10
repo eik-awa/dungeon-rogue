@@ -24,7 +24,7 @@ final class GameCenterController: NSObject, GKGameCenterControllerDelegate {
     enum Leaderboard {
         static let bestFloor = "dr.best_floor"        // 最深層(全期間、最大値)
         static let clears = "dr.clears"               // 全章踏破の回数(全期間、最大値)
-        static let rushWeekly = "dr.rush_best_weekly" // ボスラッシュで倒した数(週替わり、最大値)
+        static let rushBest = "dr.rush_best"         // ボスラッシュで倒した数(全期間、最大値)
     }
     enum Achievement {
         static func boss(_ stage: Int) -> String { "dr.boss_\(stage)" } // 各章のボスの初撃破(1〜10)
@@ -53,7 +53,7 @@ final class GameCenterController: NSObject, GKGameCenterControllerDelegate {
     /// JS の `gameCenter` メッセージ。
     /// - progress: { bestFloor, clears, rushBest, rushClears } 起動時と記録が変わったとき
     /// - bossKill: { stage } 章のボスを倒したとき(ボスラッシュ以外)
-    /// - rushEnd: { defeated } ボスラッシュが終わったとき(週替わりのランキング用)
+    /// - rushEnd: { defeated } ボスラッシュが終わったとき
     /// - open: ランキングの画面を開く
     func handle(_ body: [String: Any]) {
         guard Self.isEnabled, let action = body["action"] as? String else { return }
@@ -78,7 +78,7 @@ final class GameCenterController: NSObject, GKGameCenterControllerDelegate {
         case "rushEnd":
             guard isAuthenticated else { return }
             let defeated = min(max((body["defeated"] as? Int) ?? 0, 0), Self.maxRushBattles)
-            if defeated > 0 { submit(defeated, to: [Leaderboard.rushWeekly]) }
+            if defeated > 0 { submit(defeated, to: [Leaderboard.rushBest]) }
             if defeated >= Self.maxRushBattles { report([Achievement.rushAll]) }
         case "open":
             openLeaderboards()
@@ -121,9 +121,11 @@ final class GameCenterController: NSObject, GKGameCenterControllerDelegate {
     private func submitProgress(_ body: [String: Any]) {
         let bestFloor = min(max((body["bestFloor"] as? Int) ?? 1, 1), Self.maxFloor)
         let clears = max((body["clears"] as? Int) ?? 0, 0)
+        let rushBest = min(max((body["rushBest"] as? Int) ?? 0, 0), Self.maxRushBattles)
         let rushClears = max((body["rushClears"] as? Int) ?? 0, 0)
         submit(bestFloor, to: [Leaderboard.bestFloor])
         if clears > 0 { submit(clears, to: [Leaderboard.clears]) }
+        if rushBest > 0 { submit(rushBest, to: [Leaderboard.rushBest]) } // 全期間なので、これまでの最高記録も送る
 
         // これまでの進み具合から、取れているはずの実績を送る(ログイン前の分の取り戻し)
         var ids: [String] = []
