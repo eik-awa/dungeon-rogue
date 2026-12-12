@@ -8,6 +8,7 @@
 
 import Foundation
 import UIKit
+import Combine
 
 enum DebugDeviceConfig {
     // 許可不要。同一開発者のアプリが1つでも残っていれば固定値を返す
@@ -33,5 +34,25 @@ enum DebugDeviceConfig {
 
     static var isDebugDevice: Bool {
         registeredIDs.contains(persistentDeviceID)
+    }
+}
+
+/// デバッグ端末だけで使う「広告を出さない」設定(設定画面の「テスト端末」の節で切り替える)。
+/// ON のあいだは、バナーの場所を背景色で埋め、リワード広告は何も表示せずにすぐ「視聴完了」を返す。
+/// デバッグ端末でない端末では、保存された値に関わらず常に OFF として扱う。
+final class DebugAdsSetting: ObservableObject {
+    static let shared = DebugAdsSetting()
+    private static let key = "kw.debug.adsOff"
+
+    @Published private(set) var adsOff: Bool
+
+    private init() {
+        adsOff = DebugDeviceConfig.isDebugDevice && UserDefaults.standard.bool(forKey: Self.key)
+    }
+
+    func set(_ off: Bool) {
+        guard DebugDeviceConfig.isDebugDevice else { return }
+        UserDefaults.standard.set(off, forKey: Self.key)
+        adsOff = off
     }
 }

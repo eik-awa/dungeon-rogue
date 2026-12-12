@@ -7,6 +7,7 @@
 
 import SwiftUI
 import AppTrackingTransparency
+import AdSupport
 import AVFoundation
 import FirebaseCore
 import FirebaseAnalytics
@@ -74,6 +75,9 @@ struct rogue_like_dungeonApp: App {
                 // わずかに待ってからダイアログを提示して確実に表示させる。
                 try? await Task.sleep(nanoseconds: 500_000_000)
                 await ATTrackingManager.requestTrackingAuthorization()
+                // テスト端末の登録用(Unity Ads の管理画面には IDFA で登録する)。トラッキングを
+                // 許可していない端末では 00000000-… になる。print なので App Store の版では誰にも見えない。
+                print("[DebugBadge] IDFA: \(ASIdentifierManager.shared().advertisingIdentifier.uuidString)")
 
                 // resolved=false はオフライン等で CMP が応答できずタイムアウト/エラーになった場合。
                 // 計測はスキップする(広告 SDK は上で初期化済み)。

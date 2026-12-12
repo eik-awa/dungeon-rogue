@@ -1808,10 +1808,19 @@ html, body { color: var(--paper); font-family: var(--font-body); }
   padding: 18px 4px; margin: 10px 0 0; }
 
 /* --- タイトル --- */
+/* 縦の中央寄せは justify-content: center ではなく、最初と最後の子の margin: auto で行う。
+   center だと、中身が画面より高い端末(iPhone SE など)で上側があふれ、スクロールしても届かなくなる。
+   auto の余白は、あふれるときは 0 になるので、上から並んでスクロールで全部見られる */
 .kw-title { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 18px; text-align: center;
-  padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
+  align-items: center; justify-content: flex-start; gap: 18px; text-align: center;
+  /* 上は右上の固定ボタン(設定・閉じる。下端が 約48px + 安全域)に一行目が重ならないだけ空ける */
+  padding: calc(60px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
   overflow-y: auto; }
+/* はじめの武器: iPhone では 2×2、幅のある iPad では 4つ横一列(3つ+1つに割れないように) */
+.kw-starter { display: grid; grid-template-columns: repeat(2, 110px); gap: 6px; justify-content: center; }
+@media (min-width: 520px) { .kw-starter { grid-template-columns: repeat(4, 110px); } }
+.kw-title > :first-child { margin-top: auto; }
+.kw-title > :last-child { margin-bottom: auto; }
 .kw-title h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(40px, 8vw, 74px);
   letter-spacing: .3em; text-indent: .3em; line-height: 1.25;
   text-shadow: 0 0 40px rgba(232,180,74,.25); }
@@ -2740,7 +2749,7 @@ function OtherAppCard({ app, from, openURL }) {
 
 function SettingsOverlay({ onClose, bgmVolume, seVolume, changeBgmVolume, changeSeVolume,
                            sleepDisabled, toggleSleep, openURL, manageConsent, consentApplicable, cssClass,
-                           meta, toggleMetaFlag, debugDevice, debugReview, debugResetReview, eventPreview, previewEvent }) {
+                           meta, toggleMetaFlag, debugDevice, debugAdsOff, toggleDebugAdsOff, debugReview, debugResetReview, eventPreview, previewEvent }) {
   const rowStyle = { display: "flex", justifyContent: "space-between", alignItems: "center",
                      padding: "8px 0", fontSize: 13, color: "var(--mist)", borderBottom: "1px solid rgba(157,180,166,.08)" };
   const sectionLabel = { fontSize: 11.5, letterSpacing: ".3em", color: "var(--mist)", marginBottom: 10, marginTop: 4 };
@@ -2874,6 +2883,25 @@ function SettingsOverlay({ onClose, bgmVolume, seVolume, changeBgmVolume, change
             </div>
           )}
         </div>
+
+        {/* テスト端末(デバッグ端末だけに出す): 広告を一切出さない */}
+        {debugDevice && toggleDebugAdsOff && (
+          <div style={{ marginTop: 24, borderTop: "1px solid rgba(157,180,166,.1)", paddingTop: 16 }}>
+            <div style={sectionLabel}>テスト端末</div>
+            <div style={rowStyle}>
+              <span style={{ letterSpacing: ".05em", lineHeight: 1.6 }}>
+                広告を出さない
+                <br />
+                <span style={{ fontSize: 11, color: "var(--mist)" }}>(リワード広告は見ずに報酬を受け取る)</span>
+              </span>
+              <button className={`kw-btn ${debugAdsOff ? "primary" : "ghost"}`}
+                style={{ padding: "4px 14px", fontSize: 12, minWidth: 44, flexShrink: 0 }}
+                onClick={toggleDebugAdsOff}>
+                {debugAdsOff ? "ON" : "OFF"}
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* 確認用の画面(デバッグ端末だけに出す「デバッグ」の欄: レビュー依頼・祠の確認)。確認が済んだのでコメントアウト中。
             使うときは、この下のコメントを外す。
@@ -3655,6 +3683,8 @@ export default function KiriwatariNoMori() {
   // デバッグ端末(debug-config.js に登録した端末)なら true。ネイティブが appReady のあとに知らせる。
   // 設定に「デバッグ」の節(レビュー依頼の画面を出す・記録を消す)を出すのに使う。
   const [debugDevice, setDebugDevice] = useState(false);
+  // デバッグ端末の「広告を出さない」(値はネイティブが持つ。appReady のあとに知らせてくる)
+  const [debugAdsOff, setDebugAdsOff] = useState(false);
   // デバッグ: イベントの確認中なら、その時刻(ms)。null ならいつもの時刻
   const [eventPreview, setEventPreview] = useState(null);
   // 確認中だと分かるように、画面の左上に日付を出す
@@ -3686,12 +3716,13 @@ export default function KiriwatariNoMori() {
   useEffect(() => {
     window.__setConsentApplicable__ = (value) => setConsentApplicable(!!value);
     window.__setDebugDevice__ = (value) => setDebugDevice(!!value);
+    window.__setDebugAdsOff__ = (value) => setDebugAdsOff(!!value);
     try { window.webkit?.messageHandlers?.appReady?.postMessage({}); } catch {}
     try {
       const sl = localStorage.getItem("kw-sleep") !== "0";
       window.webkit?.messageHandlers?.settings?.postMessage({ sleep: sl });
     } catch {}
-    return () => { delete window.__setConsentApplicable__; delete window.__setDebugDevice__; };
+    return () => { delete window.__setConsentApplicable__; delete window.__setDebugDevice__; delete window.__setDebugAdsOff__; };
   }, []);
 
   // 自己ベスト等を Firebase のユーザープロパティへ同期する(起動時・死亡時・章クリア時に発火)
@@ -3916,6 +3947,13 @@ export default function KiriwatariNoMori() {
     setSleepDisabled(next);
     try { localStorage.setItem("kw-sleep", next ? "1" : "0"); } catch {}
     try { window.webkit?.messageHandlers?.settings?.postMessage({ sleep: next }); } catch {}
+  }
+
+  // デバッグ端末の「広告を出さない」を切り替える。保存はネイティブ側(UserDefaults)で、meta には入れない
+  function toggleDebugAdsOff() {
+    const next = !debugAdsOff;
+    setDebugAdsOff(next);
+    try { window.webkit?.messageHandlers?.settings?.postMessage({ debugAdsOff: next }); } catch {}
   }
 
   // meta の真偽フラグ(アイテム保護設定など)を切り替えて永続化する
@@ -6099,14 +6137,14 @@ export default function KiriwatariNoMori() {
           {!meta.everHadWeapon && (
             <div style={{ width: "100%", maxWidth: 480, marginTop: 6 }}>
               <div style={{ fontSize: 12, color: "var(--mist)", letterSpacing: ".3em", marginBottom: 8, textAlign: "center" }}>はじめの武器を選ぶ</div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, justifyContent: "center" }}>
+              <div className="kw-starter">
                 {["dagger", "axe", "bow", "staff"].map((type) => {
                   const t = WEAPON_TYPES[type];
                   const sel = startWeapon === type;
                   return (
                     <button key={type}
                       className={`kw-panel kw-wcard ${sel ? "selected" : ""}`}
-                      style={{ width: 110, padding: "8px 10px", flex: "0 0 auto" }}
+                      style={{ width: 110, height: "auto", minHeight: 58, padding: "8px 10px", flex: "0 0 auto" }}
                       onClick={() => setStartWeapon(type)}>
                       <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                         <AssetIcon assetId={t.asset} size={16} color={sel ? "var(--hotaru)" : "var(--mist)"} />
@@ -6609,7 +6647,7 @@ export default function KiriwatariNoMori() {
             openURL={openURL}
             manageConsent={manageConsent} consentApplicable={consentApplicable}
             meta={meta} toggleMetaFlag={toggleMetaFlag}
-            debugDevice={debugDevice} debugReview={writeReview} debugResetReview={debugResetReview}
+            debugDevice={debugDevice} debugAdsOff={debugAdsOff} toggleDebugAdsOff={toggleDebugAdsOff} debugReview={writeReview} debugResetReview={debugResetReview}
             eventPreview={eventPreview} previewEvent={previewEvent}
             cssClass=""
           />
@@ -7940,7 +7978,7 @@ export default function KiriwatariNoMori() {
           openURL={openURL}
           manageConsent={manageConsent} consentApplicable={consentApplicable}
           meta={meta} toggleMetaFlag={toggleMetaFlag}
-            debugDevice={debugDevice} debugReview={writeReview} debugResetReview={debugResetReview}
+            debugDevice={debugDevice} debugAdsOff={debugAdsOff} toggleDebugAdsOff={toggleDebugAdsOff} debugReview={writeReview} debugResetReview={debugResetReview}
             eventPreview={eventPreview} previewEvent={previewEvent}
           cssClass="top"
         />

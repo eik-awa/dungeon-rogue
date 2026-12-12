@@ -314,12 +314,16 @@ private struct DebugAdPlaceholder: View {
 struct AdBannerView: View {
     let adUnitID: String
     @ObservedObject private var ads = LevelPlayAdsController.shared
+    @ObservedObject private var debugAds = DebugAdsSetting.shared
 
     var body: some View {
         #if targetEnvironment(simulator)
         SimulatorAdPlaceholder()
         #else
-        if DebugDeviceConfig.isDebugDevice {
+        if DebugDeviceConfig.isDebugDevice && debugAds.adsOff {
+            // デバッグ端末の「広告を出さない」: 画面の配置は変えず、バナーの場所を背景色で埋める。
+            Color(red: 0x0a / 255, green: 0x12 / 255, blue: 0x0e / 255)
+        } else if DebugDeviceConfig.isDebugDevice {
             DebugAdPlaceholder()
         } else if ads.isInitialized {
             AdBannerUIView(adUnitID: adUnitID)

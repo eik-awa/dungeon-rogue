@@ -98,6 +98,7 @@ struct GameWebView: UIViewRepresentable {
         /// デバッグ端末なら、設定に「デバッグ」の節を出すよう JS に知らせる
         private func pushDebugDevice() {
             let js = "window.__setDebugDevice__ && window.__setDebugDevice__(\(DebugDeviceConfig.isDebugDevice))"
+                + "; window.__setDebugAdsOff__ && window.__setDebugAdsOff__(\(DebugAdsSetting.shared.adsOff))"
             readyWebView?.evaluateJavaScript(js, completionHandler: nil)
         }
 
@@ -144,8 +145,13 @@ struct GameWebView: UIViewRepresentable {
                     self.startObservingConsent()
                 }
             case "settings":
-                guard let body = message.body as? [String: Any],
-                      let sleep = body["sleep"] as? Bool else { return }
+                guard let body = message.body as? [String: Any] else { return }
+                if let adsOff = body["debugAdsOff"] as? Bool {
+                    // デバッグ端末の「広告を出さない」(デバッグ端末でなければ DebugAdsSetting が無視する)
+                    DispatchQueue.main.async { DebugAdsSetting.shared.set(adsOff) }
+                    return
+                }
+                guard let sleep = body["sleep"] as? Bool else { return }
                 DispatchQueue.main.async {
                     UIApplication.shared.isIdleTimerDisabled = sleep
                 }
