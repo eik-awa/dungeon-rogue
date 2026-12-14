@@ -3314,6 +3314,25 @@ function RushBuffsOverlay({ rush, onClose }) {
   );
 }
 
+/* 章を選ぶ画面に出す「この章で見つけた弱点」。その章に出る敵とボスについて、図鑑に記録済みの弱点
+   (meta.discovered の w)だけを数え、多い順に最大 max 個返す。まだ見つけていない弱点は出さない
+   (弱点を探す楽しみを残すため)。同数は斬・打・突・魔・音の順。表示だけで、数値には影響しない。 */
+const WEAK_TYPE_ORDER = ["斬", "打", "突", "魔", "音"];
+function foundWeakTypesOf(stageIdx, discovered, max = 2) {
+  const st = STAGES[stageIdx];
+  if (!st) return [];
+  const ids = [...new Set([...(st.enemies || []), ...(st.boss?.id ? [st.boss.id] : [])])];
+  const count = {};
+  for (const id of ids) {
+    const w = (discovered || {})[id]?.w;
+    if (!Array.isArray(w)) continue;
+    for (const t of new Set(w)) if (WEAK_TYPE_ORDER.includes(t)) count[t] = (count[t] || 0) + 1;
+  }
+  return Object.keys(count)
+    .sort((a, b) => count[b] - count[a] || WEAK_TYPE_ORDER.indexOf(a) - WEAK_TYPE_ORDER.indexOf(b))
+    .slice(0, max);
+}
+
 function BestiaryOverlay({ meta, onClose }) {
   const [chIdx, setChIdx] = useState(null); // null = 章選択, number = 敵グリッド
   const [selected, setSelected] = useState(null); // { bookId, isBoss }
@@ -6241,6 +6260,7 @@ export default function KiriwatariNoMori() {
               <h2 style={{ letterSpacing: ".2em" }}>{savedRun && savedRun.phase !== "dead" ? "章を選んでやり直す" : "章 を 選 ぶ"}</h2>
               <div className="kw-sub">
                 ボスを倒した章の頭から再挑戦できます。継承品はそのまま持ち込まれます。
+                <span style={{ display: "block", fontSize: 12, margin: "2px 0" }}>右上の「弱点」は、その章の敵で見つけた弱点の多い属性です(図鑑に記録したものから)。</span>
                 {savedRun && savedRun.phase !== "dead" && <>
                   中断中の冒険がある場合は、所持品とHPを保ったまま章の頭へ移動します。<br />
                   <span style={{ fontSize: 12 }}>移動すると、今の冒険の現在地が移動先の章に変わります。「中断してタイトルへ」で戻ったあとの「再開」は、その章から始まります。踏破記録や継承枠などの記録は減りません。</span>
@@ -6280,6 +6300,18 @@ export default function KiriwatariNoMori() {
                       }}>
                       {/* ステージ背景プレビュー */}
                       <StageBackdrop floor={i * 10 + 1} preview={true} />
+                      {/* この章の敵で見つけた弱点(多い順に2つまで。図鑑に記録済みのものだけ) */}
+                      {(() => {
+                        const wk = foundWeakTypesOf(i, meta.discovered);
+                        if (wk.length === 0) return null;
+                        return (
+                          <div data-ch-weak={ch} style={{ position: "absolute", top: 6, right: 6, display: "flex", alignItems: "center", gap: 3,
+                            background: "rgba(6,10,8,.62)", borderRadius: 4, padding: "2px 4px" }}>
+                            <span style={{ fontSize: 11, color: "var(--mist)", letterSpacing: ".05em" }}>弱点</span>
+                            {wk.map((t) => <span key={t} className="kw-chip weak" style={{ fontSize: 11, padding: "0 4px", letterSpacing: 0 }}>{t}</span>)}
+                          </div>
+                        );
+                      })()}
                       {/* テキスト */}
                       <div style={{ position: "absolute", inset: 0, padding: "10px 12px", display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
                         <div style={{ fontSize: 11, color: "var(--mist)", letterSpacing: ".25em", marginBottom: 2 }}>第{ch}章</div>
