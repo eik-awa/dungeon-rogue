@@ -6754,6 +6754,7 @@ export default function KiriwatariNoMori() {
                 朝・昼・夜に1回ずつ挑戦できます。<br />
                 金枝の古精を捕まえると宝樹の雫が1つもらえ、<br />
                 精の結晶か継承枠に変えられます。
+                {rewardAdUsesLeft(meta) > 0 && <><br />広告を見ると、雫が2つになります。</>}
               </div>
               {/* 今日の時間表 */}
               <div className="kw-shrine-table" style={{ marginTop: 14, textAlign: "left", border: "1px solid rgba(157,180,166,.18)", borderRadius: 8, overflow: "hidden" }}>
@@ -6852,6 +6853,22 @@ export default function KiriwatariNoMori() {
                 古精を捕まえた。{remaining > 0 ? "使いみちを選んでください" : `次は${est.next.label}の${slotHourLabel(est.next.from)}から挑戦できます。`}
               </div>
 
+              {/* 報酬2倍の広告。使いみちを先に選ぶと気づかずに出てしまうので、選ぶ前に見える位置に置く。
+                  報酬の量(雫1つ、広告で2つ)と1日の回数は変えない。広告を見なくても下からそのまま選べる。 */}
+              {canAd && (
+                <button className="kw-btn primary" style={{ width: "100%", padding: "12px 8px", fontSize: 12.5, whiteSpace: "normal", opacity: adPending ? .6 : 1 }}
+                  disabled={adPending}
+                  onClick={() => requestRewardAd("eventDew")}>
+                  {adPending ? "広告を読み込み中…（15秒ほどかかります）" : `広告を見て報酬を2倍にする（本日あと${rewardAdUsesLeft(meta)}回）`}
+                </button>
+              )}
+              {!ev.adClaimed && !ev.reward2x && rewardAdFailNote({ marginTop: 8 })}
+              {canAd && (
+                <div style={{ textAlign: "center", fontSize: 12, color: "var(--mist)", margin: "14px 0 8px" }}>
+                  {remaining > 0 ? "広告を見ずに、使いみちを選ぶこともできます" : "広告を見ると、もう1つ選べます"}
+                </div>
+              )}
+
               {remaining > 0 ? (
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                   <button className="kw-btn ghost" style={{ textAlign: "left", padding: "12px 14px" }}
@@ -6869,19 +6886,10 @@ export default function KiriwatariNoMori() {
                   )}
                 </div>
               ) : (
-                <button className="kw-btn primary" style={{ width: "100%", padding: "12px", fontSize: 13 }}
+                <button className={`kw-btn ${canAd ? "ghost" : "primary"}`} style={{ width: "100%", padding: "12px", fontSize: 13 }}
                   onClick={() => setG({ screen: "title" })}>祠 を 出 る</button>
               )}
 
-              {canAd && (
-                <button className="kw-btn ghost" style={{ width: "100%", marginTop: 10, padding: "10px", fontSize: 12.5,
-                  color: "var(--hotaru)", borderColor: "rgba(232,180,74,.35)", opacity: adPending ? .6 : 1 }}
-                  disabled={adPending}
-                  onClick={() => requestRewardAd("eventDew")}>
-                  {adPending ? "広告を読み込み中…（15秒ほどかかります）" : `広告を見て報酬を2倍にする（本日あと${rewardAdUsesLeft(meta)}回）`}
-                </button>
-              )}
-              {!ev.adClaimed && !ev.reward2x && rewardAdFailNote()}
             </div>
           )}
         </div>
