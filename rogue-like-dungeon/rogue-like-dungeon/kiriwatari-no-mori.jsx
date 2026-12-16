@@ -987,6 +987,8 @@ const DEFAULT_META = { slots: 1, deaths: 0, bestFloor: 1, clears: 0, rushBest: 0
   protectHeals: false, protectRareItems: true,
   // 先へ進むとき「拾い忘れがあります」の確認を出すか。既定 ON。OFF だと未回収の戦利品は確認なしで置いていく。
   confirmLeaveDrops: true,
+  // 次の祠が開いたら通知で知らせるか(祠の画面で自分で入にする)。
+  shrineNotify: false,
   // 自動のレビュー依頼を出した場面(章の番号。10 = 全章踏破)。同じ場面で二度は頼まない。
   // 1・2・3章のボスを初めて倒したときと、初めて全章を踏破したときに頼む(iOS 側でも年3回までに抑えられる)。
   reviewAskedStages: [],
@@ -1059,6 +1061,19 @@ const shrineSlotAt = (t) => {
 };
 const slotHourLabel = (h) => `${h >= 24 ? "翌" : ""}${h % 24}:00`;
 const slotRangeLabel = (x) => `${slotHourLabel(x.from)}〜${slotHourLabel(x.to)}`;
+// 「次の祠が開いたら知らせる」の時刻(ms)と文面。朝は5時に開くが、早朝に鳴らないよう8時に知らせる。
+const SHRINE_NOTIFY_MORNING_H = 8;
+function nextShrineNotice(t) {
+  const { slot, next } = shrineSlotAt(t);
+  const head = SHRINE_DAY_START_H * 3600_000 - EVENT_JST_OFFSET; // JST 朝5時 = 祠の1日の始まり
+  const dayStart = Math.floor((t - head) / 86400_000) * 86400_000 + head;
+  const late = next.id === "morning" ? SHRINE_NOTIFY_MORNING_H - next.from : 0;
+  return {
+    at: dayStart + (slot.to - SHRINE_DAY_START_H + late) * 3600_000,
+    when: `${next.label}の${slotHourLabel(next.from + late)}`,
+    text: `${next.label}の祠が開いています。${slotHourLabel(next.to)}まで挑戦できます。`,
+  };
+}
 // 今日(朝5時に始まる1日)の時間表。過ぎた時間帯 / いまの時間帯 / これからの時間帯
 function shrineTimetable(est) {
   const cur = SHRINE_SLOTS.indexOf(est.slot);
@@ -2738,6 +2753,28 @@ function OtherAppCard({ app, from, openURL }) {
   );
 }
 
+// 祠の画面の「次の祠が開いたら知らせる」。denied は iOS の設定で通知が許可されていないとき。
+function ShrineNotifyRow({ on, denied, toggle, openSettings }) {
+  return (
+    <div className="kw-shrine-notify" style={{ marginTop: 14, padding: "10px 12px", border: "1px solid rgba(157,180,166,.18)", borderRadius: 8, textAlign: "left" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+        <span style={{ fontSize: 13, color: "var(--paper)" }}>次の祠が開いたら知らせる</span>
+        <button className={`kw-btn ${on ? "primary" : "ghost"}`} aria-pressed={on}
+          style={{ padding: "4px 14px", fontSize: 12, minWidth: 44, flexShrink: 0 }} onClick={toggle}>
+          {on ? "ON" : "OFF"}
+        </button>
+      </div>
+      {on && <div style={{ fontSize: 11.5, color: "var(--mist)", marginTop: 4 }}>次は{nextShrineNotice(Date.now()).when}に通知します。</div>}
+      {!on && denied && (
+        <div style={{ fontSize: 11.5, color: "var(--mist)", marginTop: 6, lineHeight: 1.7 }}>
+          iPhone の設定で、このアプリの通知が許可されていません。<br />
+          <button className="kw-btn ghost" style={{ padding: "4px 12px", fontSize: 12, marginTop: 4 }} onClick={openSettings}>設定を開く</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function SettingsOverlay({ onClose, bgmVolume, seVolume, changeBgmVolume, changeSeVolume,
                            sleepDisabled, toggleSleep, openURL, manageConsent, consentApplicable, cssClass,
                            meta, toggleMetaFlag, debugDevice, debugReview, debugResetReview, eventPreview, previewEvent }) {
@@ -3936,6 +3973,39 @@ export default function KiriwatariNoMori() {
     try { localStorage.setItem("kw-sleep", next ? "1" : "0"); } catch {}
     try { window.webkit?.messageHandlers?.settings?.postMessage({ sleep: next }); } catch {}
   }
+
+  /* ---------- 次の祠が開いたら知らせる(ローカル通知。ShrineNotifier.swift) ---------- */
+  // 通知の仕組みが無い環境(ブラウザなど)では、行そのものを出さない。
+  const canShrineNotify = !!window.webkit?.messageHandlers?.shrineNotify;
+  const [shrineNotifyDenied, setShrineNotifyDenied] = useState(false);
+  const postShrineNotify = (action) => {
+    const { at, text } = nextShrineNotice(Date.now());
+    try { window.webkit?.messageHandlers?.shrineNotify?.postMessage({ action, at, text }); } catch (_) {}
+  };
+  // 入にしている人だけ、次に開く時刻で予約し直す(予約は常に1件)。
+  const syncShrineNotify = () => { if (metaRef.current?.shrineNotify) postShrineNotify("sync"); };
+  function toggleShrineNotify() {
+    if (!metaRef.current) return;
+    if (metaRef.current.shrineNotify) {
+      updateMeta({ shrineNotify: false });
+      postShrineNotify("off");
+    } else postShrineNotify("on"); // 許可の返事(__onShrineNotify__)が来てから入にする
+  }
+  useEffect(() => {
+    window.__onShrineNotify__ = (state) => {
+      const on = state === "on";
+      setShrineNotifyDenied(!on);
+      if (metaRef.current && !!metaRef.current.shrineNotify !== on) updateMeta({ shrineNotify: on });
+    };
+    const onHide = () => { if (document.hidden) syncShrineNotify(); };
+    document.addEventListener("visibilitychange", onHide);
+    return () => { delete window.__onShrineNotify__; document.removeEventListener("visibilitychange", onHide); };
+  }, []);
+  useEffect(() => { if (meta) syncShrineNotify(); }, [!!meta]); // 起動時(セーブを読み終えたとき)
+  const shrineNotifyRow = canShrineNotify ? (
+    <ShrineNotifyRow on={!!meta?.shrineNotify} denied={shrineNotifyDenied}
+      toggle={toggleShrineNotify} openSettings={() => postShrineNotify("settings")} />
+  ) : null;
 
   // meta の真偽フラグ(アイテム保護設定など)を切り替えて永続化する
   async function toggleMetaFlag(key) {
@@ -6008,6 +6078,7 @@ export default function KiriwatariNoMori() {
     if (turn > EVENT_TURNS) {
       // 捕獲完了 — ここで初めて当日分を確定し、報酬状態を保存する
       updateMeta((m) => ({ ...commitEventDay(m), eventReward: { converted: [], reward2x: false } }));
+      syncShrineNotify();
       try { window.webkit?.messageHandlers?.progress?.postMessage({ event: "event_challenge", reward2x: false, slot: shrineSlotAt(eventPreviewAt ?? Date.now()).slot.id }); } catch (_) {}
       setG((prev) => ({ ...prev, event: { ...prev.event, phase: "reward" } }));
     } else {
@@ -6797,6 +6868,7 @@ export default function KiriwatariNoMori() {
               ) : (
                 <div style={{ marginTop: 14, fontSize: 13, color: "var(--hotaru)" }}>{est.slot.label}の分は受け取り済みです。<br />次は{est.next.label}の{slotHourLabel(est.next.from)}から挑戦できます。</div>
               )}
+              {shrineNotifyRow}
             </div>
           )}
 
@@ -6889,6 +6961,7 @@ export default function KiriwatariNoMori() {
                 <button className={`kw-btn ${canAd ? "ghost" : "primary"}`} style={{ width: "100%", padding: "12px", fontSize: 13 }}
                   onClick={() => setG({ screen: "title" })}>祠 を 出 る</button>
               )}
+              {remaining <= 0 && shrineNotifyRow}
 
             </div>
           )}

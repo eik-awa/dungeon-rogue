@@ -40,6 +40,7 @@ struct GameWebView: UIViewRepresentable {
         // JS → Swift メッセージハンドラ (retain cycle 回避のためプロキシ経由)
         let proxy = WeakScriptMessageProxy(target: context.coordinator)
         config.userContentController.add(proxy, name: "requestReview")
+        config.userContentController.add(proxy, name: "shrineNotify")
         config.userContentController.add(proxy, name: "bgm")
         config.userContentController.add(proxy, name: "appReady")
         config.userContentController.add(proxy, name: "settings")
@@ -127,6 +128,15 @@ struct GameWebView: UIViewRepresentable {
                         .first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene
                     else { return }
                     AppStore.requestReview(in: scene)
+                }
+            case "shrineNotify":
+                guard let body = message.body as? [String: Any] else { return }
+                let webView = message.webView
+                DispatchQueue.main.async {
+                    ShrineNotifier.shared.handle(body) { state in
+                        let js = "window.__onShrineNotify__ && window.__onShrineNotify__('\(state)')"
+                        webView?.evaluateJavaScript(js, completionHandler: nil)
+                    }
                 }
             case "bgm":
                 bgm.handle(message)
