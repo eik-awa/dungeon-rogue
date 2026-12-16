@@ -1843,6 +1843,9 @@ html, body { color: var(--paper); font-family: var(--font-body); }
 /* --- 未回収確認などの最前面モーダル --- */
 .kw-overlay.top { z-index: 50; }
 .kw-notice { font-size: 13px; color: var(--danger); border: 1px solid rgba(217,106,90,.4); border-radius: 6px; padding: 7px 12px; margin-top: 10px; line-height: 1.7; }
+.kw-next { font-size: 14px; line-height: 1.7; color: var(--paper); border: 1px solid var(--hotaru); border-radius: 6px; padding: 10px 12px; margin: 4px 0 12px; text-align: center; }
+.kw-next-glow { outline: 2px solid var(--hotaru); outline-offset: 2px; animation: kwNextGlow 1.6s ease-in-out infinite; }
+@keyframes kwNextGlow { 0%,100% { outline-color: rgba(232,180,74,.35); } 50% { outline-color: rgba(232,180,74,1); } }
 .kw-hint-diff { font-size: 12px; margin-top: 3px; letter-spacing: .05em; }
 
 /* --- 初回チュートリアルの吹き出し --- */
@@ -2536,7 +2539,7 @@ function ItemInfoSheet({ c, count, lines, onClose }) {
 // 見出しの「## 」。見出しの文字は字間を広げているので、「#」と「#」の間まで開いて「# #」に見えないよう、ここだけ字間を0にする。
 const Hash = () => <span style={{ letterSpacing: 0 }}>## </span>;
 
-function ItemCell({ item, onClick, picked, equipped, actionLabel, hint, onInfo }) {
+function ItemCell({ item, onClick, picked, equipped, actionLabel, hint, onInfo, glow }) {
   const r = rarityOf(item.rarity) || RARITIES[0];
   // 武器は長押しで詳細を開く(タップは従来どおり onClick)。開き先は onInfo、無ければメイン画面の共通の詳細
   const ctxInfo = React.useContext(WeaponInfoContext);
@@ -2546,7 +2549,7 @@ function ItemCell({ item, onClick, picked, equipped, actionLabel, hint, onInfo }
     ? `${ARMOR_TYPES[item.slot].label}・防 ${item.def}・HP+${item.hp}`
     : item.kind === "item" ? CONSUMABLES[item.itemId].desc : null;
   return (
-    <button className={`kw-panel kw-cell ${picked ? "picked" : ""} ${equipped ? "equipped-mark" : ""}`}
+    <button className={`kw-panel kw-cell ${picked ? "picked" : ""} ${equipped ? "equipped-mark" : ""} ${glow ? "kw-next-glow" : ""}`}
       {...handlers}
       onClick={() => { if (consumedLong()) return; onClick && onClick(); }}
       style={{ boxShadow: picked ? undefined : r.glow === "none" ? undefined : r.glow, ...(open ? { userSelect: "none", WebkitTouchCallout: "none" } : {}) }}>
@@ -5240,6 +5243,11 @@ export default function KiriwatariNoMori() {
     if (m2.deaths === 1) {
       try { window.webkit?.messageHandlers?.progress?.postMessage({ event: "first_death", floor: stFainted.floor, stage: stageOf(stFainted.floor) + 1 }); } catch (_) {}
     }
+    // 初めて倒れた人への案内。どれを出したかを計測する
+    const nextHint = firstDeathHint(m2, stFainted);
+    if (nextHint) {
+      try { window.webkit?.messageHandlers?.progress?.postMessage({ event: "first_death_hint", kind: nextHint }); } catch (_) {}
+    }
     // 死亡時は継承選択のためデータを保持（タスキル後も死亡画面を復元できるよう）
     saveDeadRun(stFainted.floor, stFainted.weapons, stFainted.armor, stFainted.inv, stFainted.orbBagBonus || 0, stFainted.orbSlotBonus || 0);
     setSavedRun(null);
@@ -5935,6 +5943,20 @@ export default function KiriwatariNoMori() {
         : s.pick.length < (s.effSlots ?? meta.slots) ? [...s.pick, item.id] : s.pick;
       return { ...s, pick };
     });
+  }
+  // 転生で次の旅へ渡る武器。選んでいなければ rebirth() が最も強い武器を自動で持たせるので、それを返す
+  function carriedWeapon(s) {
+    const weapons = allOwned(s).filter((x) => x.kind === "weapon");
+    if (!weapons.length) return null;
+    return weapons.find((w) => s.pick.includes(w.id)) || weapons.reduce((a, b) => (b.atk > a.atk ? b : a));
+  }
+  // 初めて倒れたときだけ出す「次の一手」。上から当てはまるもの1つ(2回目の死亡からは null)
+  function firstDeathHint(m, s) {
+    if (m.deaths !== 1) return null;
+    const learnable = SKILL_TREE.some((sk) => !m.skills?.[sk.id] && skillPrereqsMet(sk, m.skills) && skillUnlocked(sk, m) && (m.dewBank || 0) >= sk.cost);
+    if (learnable) return "skill";
+    if (allOwned(s).some((x) => x.kind === "weapon")) return "weapon";
+    return EVENT_ENABLED ? "shrine" : null;
   }
   // 死亡時点で選べる転生先ステージ(既踏破済みの章のみ)。既定は現在のチェックポイント。
   function rebirthStageOptions(m) {
@@ -7631,11 +7653,28 @@ export default function KiriwatariNoMori() {
       {g.phase === "dead" && (() => {
         const stageOptions = rebirthStageOptions(meta);
         const chosenStage = stageOptions.includes(g.rebirthStage) ? g.rebirthStage : stageOptions[stageOptions.length - 1];
+        const nextHint = firstDeathHint(meta, g);
+        const glowId = nextHint === "weapon" ? carriedWeapon(g)?.id : null;
         return (
         <div className="kw-overlay">
           <div className="kw-panel kw-sheet">
             <h2 style={{ color: "var(--danger)" }}>旅人は倒れた</h2>
             <div className="kw-sub">
+              {nextHint && (
+                <div className="kw-next" data-next-hint={nextHint}>
+                  {nextHint === "skill" ? "精の結晶でスキルを1つ覚えると、次の旅からずっと強くなる"
+                    : nextHint === "weapon" ? "いちばん強い武器は、次の旅へ持っていける"
+                    : "宝樹の祠に挑むと、精の結晶が手に入る"}
+                  {nextHint === "skill" && (
+                    <div style={{ marginTop: 8 }}>
+                      <button className="kw-btn primary" onClick={() => {
+                        try { window.webkit?.messageHandlers?.progress?.postMessage({ event: "first_death_hint_tap", kind: nextHint }); } catch (_) {}
+                        setG((s) => ({ ...s, skillTree: true }));
+                      }}>覚えるスキルを選ぶ</button>
+                    </div>
+                  )}
+                </div>
+              )}
               しかし魂は森を巡り、また灯りの下へ還る。<br />
               <b style={{ color: "var(--hotaru)" }}>継承枠 {g.effSlots ?? meta.slots} つ</b>まで、次の生へ持ち越す品を選べます。ロック中のアイテムは優先して選ばれますが、枠を超えた分は、ほかのアイテムと同じく持ち越せません。{(g.effSlots ?? meta.slots) > meta.slots ? <span style={{ color: "var(--hotaru)", fontSize: 11.5 }}>（宝珠+{(g.effSlots ?? meta.slots) - meta.slots}）</span> : ""}<br />
               精の結晶: <b style={{ color: "var(--hotaru)" }}>{meta.dewBank || 0}</b> 個。スキルツリーで永続スキルを習得できます。<br />
@@ -7661,7 +7700,7 @@ export default function KiriwatariNoMori() {
                 const isDewItem = it.kind === "item" && it.itemId === "dew";
                 const picked = g.pick.includes(it.id);
                 return (
-                  <ItemCell key={it.id} item={it} picked={picked} onClick={() => togglePick(it)}
+                  <ItemCell key={it.id} item={it} picked={picked} glow={it.id === glowId} onClick={() => togglePick(it)}
                     actionLabel={isDewItem
                       ? (picked ? "✓ 結晶にする" : "タップで結晶化")
                       : (picked ? (it.locked ? "🔒✓ 持っていく" : "✓ 持っていく") : (it.locked ? "🔒 タップで選ぶ" : "タップで選ぶ"))} />
