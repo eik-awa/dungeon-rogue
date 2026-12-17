@@ -50,20 +50,30 @@ struct TrackingIntroView: View {
     var body: some View {
         GeometryReader { geo in
             ScrollView {
-                VStack(spacing: 28) {
-                    Text("はじめる前に")
+                VStack(spacing: 32) {
+                    paragraph([["旅立つ前に、", "正直な話"]])
                         .font(.title2.bold())
                         .foregroundColor(gold)
 
-                    VStack(alignment: .leading, spacing: 18) {
-                        Text("このゲームは、広告の収入で無料のまま続けています。")
-                        Text("次の画面で許可していただくと、あなたに合った広告が出やすくなり、開発の支えになります。")
-                        Text("許可しなくても、遊べる内容も広告の数も変わりません。")
+                    VStack(spacing: 24) {
+                        paragraph([
+                            ["この森を", "無料で", "歩けるのは、"],
+                            ["広告の", "収入が", "あるからです。"],
+                        ])
+                        paragraph([
+                            ["次の画面で", "許可して", "もらえると、"],
+                            ["あなたに", "合った", "広告が", "出やすくなり、"],
+                            ["収入も", "増えやすく", "なります。"],
+                            ["新しい", "敵や武器を", "作る", "元手です。"],
+                        ])
+                        paragraph([
+                            ["断っても", "大丈夫。"],
+                            ["遊べる内容も、", "広告の数も", "同じです。"],
+                        ])
                     }
                     .font(.body)
-                    .lineSpacing(6)
+                    .lineSpacing(8)
                     .foregroundColor(paper)
-                    .fixedSize(horizontal: false, vertical: true)
 
                     Button(action: onNext) {
                         Text("次へ")
@@ -81,5 +91,17 @@ struct TrackingIntroView: View {
         }
         .background(night.ignoresSafeArea())
         .accessibilityAddTraits(.isModal)
+    }
+
+    /// 決めた位置で改行する段落。行は文節ごとに渡す。画面が狭い・文字が大きいなどで
+    /// 1行に収まらないときも、文節の切れ目でだけ折り返す(文節の中は改行禁止の文字でつなぐ)。
+    private func paragraph(_ lines: [[String]]) -> some View {
+        let shown = lines.map { line in
+            line.map { $0.map(String.init).joined(separator: "\u{2060}") }.joined(separator: "\u{200B}")
+        }.joined(separator: "\n")
+        return Text(shown)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityLabel(lines.joined().joined())
     }
 }
