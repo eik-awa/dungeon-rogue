@@ -11,6 +11,7 @@ struct ContentView: View {
     // LevelPlay Dashboard の Ad Units(Placements)で発行されたバナー広告の ID。
     private let adUnitID = "r8t6g9flx8vpz74y"
     @State private var gameReady = false
+    @ObservedObject private var trackingIntro = TrackingIntro.shared
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -29,6 +30,11 @@ struct ContentView: View {
                     .ignoresSafeArea()
             }
 
+            if trackingIntro.isPresented {
+                TrackingIntroView(onNext: trackingIntro.proceed)
+                    .transition(.opacity)
+            }
+
             // アプリスイッチャーのスクリーンショットにゲーム画面を映さない
             if scenePhase != .active {
                 Color(red: 10 / 255, green: 18 / 255, blue: 14 / 255)
@@ -36,6 +42,7 @@ struct ContentView: View {
             }
         }
         .animation(.easeOut(duration: 0.6), value: gameReady)
+        .animation(.easeOut(duration: 0.25), value: trackingIntro.isPresented)
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
         }

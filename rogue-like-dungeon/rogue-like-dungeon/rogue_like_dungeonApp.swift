@@ -74,6 +74,8 @@ struct rogue_like_dungeonApp: App {
                 // 初回起動直後は UI がまだ完全にアクティブでないことがあるため、
                 // わずかに待ってからダイアログを提示して確実に表示させる。
                 try? await Task.sleep(nanoseconds: 500_000_000)
+                // まだ答えていない人には、何のための許可かを先に1画面で伝える。
+                await TrackingIntro.shared.presentIfNeeded()
                 await ATTrackingManager.requestTrackingAuthorization()
 
                 // resolved=false はオフライン等で CMP が応答できずタイムアウト/エラーになった場合。
