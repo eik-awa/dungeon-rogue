@@ -257,6 +257,11 @@ struct GameWebView: UIViewRepresentable {
                 let stage = (body["stage"] as? Int) ?? 0
                 let name = floor <= 10 ? String(format: "first_death_f%02d", max(1, floor)) : String(format: "first_death_s%02d", min(10, max(2, stage)))
                 Analytics.logEvent(name, parameters: ["floor": num("floor", 3)])
+            case "first_death_hint", "first_death_hint_tap":
+                // 初めて倒れた画面の「次の一手」。出した案内(_shown)と、ボタンを押した数(_tap)を、案内ごとに別名で送る
+                let kind = str("kind")
+                guard ["skill", "weapon", "shrine"].contains(kind) else { break }
+                Analytics.logEvent("first_death_hint_\(kind)_\(event == "first_death_hint" ? "shown" : "tap")", parameters: [:])
             case "boss_kill_stage":
                 // 1〜10層(章)ごとに別名のイベントとして送る。GA4 の「イベント」一覧だけで
                 // 階層別の到達(ボス討伐)回数が表になる(Exploration での内訳集計が不要)。
