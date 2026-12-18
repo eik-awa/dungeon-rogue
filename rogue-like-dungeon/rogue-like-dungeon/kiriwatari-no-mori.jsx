@@ -574,6 +574,35 @@ const floorInStage = (floor) => ((floor - 1) % 10) + 1;
 const floorLabel = (floor) => `${stageOf(floor) + 1}-${floorInStage(floor)}`;
 
 /* ------------------------------------------------------------
+   結果の共有(倒れたとき・ボスラッシュの結果・百層踏破)。報酬は付けない。
+   文と App Store のリンクをネイティブの共有シートに渡す。どこから押されたか(from)は Firebase に送る。
+------------------------------------------------------------ */
+const SHARE_FROMS = ["dead", "rush", "ending"];
+const SHARE_TAGS = "#ダンジョンローグ #ローグライク";
+const shareUrl = () => `https://apps.apple.com/jp/app/id${APP_STORE_ID}`;
+// 見た人が「どんなゲームか」と「自分もやってみたい」が分かるよう、結果の1行に誘いの1行を足す。
+// X の上限(全角140字)に、ハッシュタグとリンクを足しても収まる長さにする(test103 で確かめる)。
+function shareTextOf(from, info = {}) {
+  if (from === "dead") {
+    const f = Math.max(1, info.floor || 1);
+    const best = Math.max(f, info.bestFloor || 1);
+    const head = `ダンジョンローグ、第${stageOf(f) + 1}章「${STAGES[stageOf(f)].name}」の`;
+    const line = f >= best
+      ? `${head}${floorLabel(f)}層まで潜った。自己最深を更新!`
+      : `${head}${floorLabel(f)}層で力尽きた…(最深は${floorLabel(best)}層)`;
+    return `${line}\n倒れても武器を次の命へ継いで、また潜る。全10章・百層のダンジョン、あなたはどこまで行ける?`;
+  }
+  if (from === "rush") {
+    if (info.cleared) return `ダンジョンローグのボスラッシュ、${RUSH.bosses}体のボスとの連戦を完全踏破!\nあなたは${RUSH.bosses}体、続けて倒せる?`;
+    const n = Math.max(0, info.defeated || 0);
+    return n > 0
+      ? `ダンジョンローグのボスラッシュで、${RUSH.bosses}体中${n}体を撃破。\n次の1体が越えられない…。あなたは何体倒せる?`
+      : `ダンジョンローグのボスラッシュ、1体目に阻まれた…。\n${RUSH.bosses}体のボスとの連戦、あなたは何体倒せる?`;
+  }
+  return `ダンジョンローグ、百層のダンジョンを踏破した!(${Math.max(1, info.clears || 1)}回目)\n倒れても武器を継いで潜り直す、縦画面のローグライク。あなたも最初の一層から。`;
+}
+
+/* ------------------------------------------------------------
    乱数・生成ユーティリティ
 ------------------------------------------------------------ */
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -3764,6 +3793,18 @@ export default function KiriwatariNoMori() {
 
   const openURL = (url) => {
     try { window.webkit?.messageHandlers?.openURL?.postMessage({ url }); } catch {}
+  };
+
+  // 結果を共有する。状態(g / meta)には触れない。アプリ内ではネイティブの共有シート、ブラウザでは Web Share を使う。
+  const shareResult = (from, info) => {
+    if (!SHARE_FROMS.includes(from)) return;
+    const text = `${shareTextOf(from, info)}\n${SHARE_TAGS}`;
+    const url = shareUrl();
+    try { window.webkit?.messageHandlers?.progress?.postMessage({ event: "share_tap", from }); } catch (_) {}
+    try {
+      if (window.webkit?.messageHandlers?.share) { window.webkit.messageHandlers.share.postMessage({ text, url }); return; }
+      if (navigator.share) navigator.share({ text, url }).catch(() => {});
+    } catch (_) {}
   };
 
   // ユーザーが自分から「レビューする」を押したときは、App Store のレビュー投稿画面を直接開く。
@@ -7665,6 +7706,8 @@ export default function KiriwatariNoMori() {
               </div>
             )}
             <div className="kw-actions" style={{ justifyContent: "center", marginTop: 14 }}>
+              <button className="kw-btn ghost" data-share="rush"
+                onClick={() => shareResult("rush", { cleared: !!g.rushResult.cleared, defeated: Math.min(g.rushResult.defeated, RUSH.bosses) })}>結果を共有</button>
               <button className="kw-btn primary" style={{ padding: "10px 32px" }}
                 onClick={() => setG({ screen: "title" })}>タイトルへ戻る</button>
             </div>
@@ -7707,7 +7750,11 @@ export default function KiriwatariNoMori() {
         return (
         <div className="kw-overlay">
           <div className="kw-panel kw-sheet">
-            <h2 style={{ color: "var(--danger)" }}>旅人は倒れた</h2>
+            <h2 style={{ color: "var(--danger)", display: "flex", alignItems: "center", gap: 8 }}>
+              旅人は倒れた
+              <button className="kw-btn ghost" data-share="dead" style={{ marginLeft: "auto", fontSize: 12, padding: "5px 12px" }}
+                onClick={() => shareResult("dead", { floor: g.floor, bestFloor: meta.bestFloor })}>共有</button>
+            </h2>
             <div className="kw-sub">
               しかし魂は森を巡り、また灯りの下へ還る。<br />
               <b style={{ color: "var(--hotaru)" }}>継承枠 {g.effSlots ?? meta.slots} つ</b>まで、次の生へ持ち越す品を選べます。ロック中のアイテムは優先して選ばれますが、枠を超えた分は、ほかのアイテムと同じく持ち越せません。{(g.effSlots ?? meta.slots) > meta.slots ? <span style={{ color: "var(--hotaru)", fontSize: 11.5 }}>（宝珠+{(g.effSlots ?? meta.slots) - meta.slots}）</span> : ""}<br />
@@ -7900,6 +7947,8 @@ export default function KiriwatariNoMori() {
               タイトル画面の「ボスラッシュ」から、<br />十体のボスと続けて戦えます。
             </div>
             <div className="kw-actions" style={{ justifyContent: "center" }}>
+              <button className="kw-btn ghost" data-share="ending"
+                onClick={() => shareResult("ending", { clears: meta.clears })}>踏破を共有</button>
               <button className="kw-btn primary" onClick={() => {
                 updateMeta((m) => ({ ...m, checkpoint: 1 }));
                 setG({ screen: "title" });
