@@ -349,7 +349,7 @@ struct GameWebView: UIViewRepresentable {
                     "resumed": (body["resumed"] as? Bool) ?? false ? 1 : 0,
                 ])
             case "other_app_open":
-                // ほかのアプリへの送客(設定の一覧・記念イベントの紹介)。どのアプリを、どこから開いたか
+                // ほかのアプリへの送客(設定の一覧・祠の今週のおすすめ・記念イベントの紹介)。どのアプリを、どこから開いたか
                 Analytics.logEvent("other_app_open", parameters: [
                     "app": str("app"),
                     "from": str("from"),
