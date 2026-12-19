@@ -1,5 +1,5 @@
 {
-  "originHash" : "5e9b527b190a8c666ea8c5934119daf540c5837efa0377973461a2242c1120d9",
+  "originHash" : "d05e122ec400213dd8097a8e58be3eceeb698c3e91cc6f223712ce19c2e6a6b6",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -101,6 +101,15 @@
       }
     },
     {
+      "identity" : "levelplay-mintegral-adapter-swift-package",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ironsource-mobile/LevelPlay-Mintegral-Adapter-Swift-Package",
+      "state" : {
+        "branch" : "main",
+        "revision" : "6589db080bf32ce508f1d26025b4206df4155b3c"
+      }
+    },
+    {
       "identity" : "levelplay-swift-package",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ironsource-mobile/LevelPlay-Swift-Package",
@@ -116,6 +125,15 @@
       "state" : {
         "branch" : "main",
         "revision" : "3bd84f6e5445e7a1dc79ed95946d0f23710345b6"
+      }
+    },
+    {
+      "identity" : "mintegraladsdk-swift-package",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Mintegral-official/MintegralAdSDK-Swift-Package",
+      "state" : {
+        "revision" : "13c66a0bcecb282cc87a768009d60ef2dc87d936",
+        "version" : "8.2.0"
       }
     },
     {
