@@ -3370,6 +3370,20 @@ function foundWeakTypesOf(stageIdx, discovered, max = 2) {
     .slice(0, max);
 }
 
+/* 図鑑の章の画面に出す「この章で手に入るもの」(レビューの要望)。表示だけで、ドロップの確率や中身は変えない。
+   - 道中の道具は、その章の真ん中の階(章の5層目)での出やすい順(consumableTableFor と同じ表を読むだけ)。
+   - 章の主は倒すたびに伝説の武器とエピックの防具を1つずつ落とす(rollDrops の e.boss と同じ)。
+   - 苔の心臓は章ごとに1度だけ。meta.mossHeartStages にその章があれば、もう落とさない。 */
+function chapterLootOf(stageIdx, mossHeartStages) {
+  const table = consumableTableFor(stageIdx * 10 + 5).filter(([, w]) => w > 0);
+  const items = table
+    .map(([id, w], i) => ({ id, w, i }))
+    .sort((a, b) => b.w - a.w || a.i - b.i)
+    .map(({ id }) => id);
+  const heartLeft = !(Array.isArray(mossHeartStages) ? mossHeartStages : []).includes(stageIdx);
+  return { items, heartLeft };
+}
+
 function BestiaryOverlay({ meta, onClose }) {
   const [chIdx, setChIdx] = useState(null); // null = 章選択, number = 敵グリッド
   const [selected, setSelected] = useState(null); // { bookId, isBoss }
@@ -3428,6 +3442,30 @@ function BestiaryOverlay({ meta, onClose }) {
         </div>
         <div className="kw-bestiary-cell-label" style={{ color: isBoss && isSeen ? "var(--hotaru)" : undefined }}>
           {isSeen ? b.name : "???"}
+        </div>
+      </div>
+    );
+  }
+
+  // この章で手に入るもの(表示だけ)
+  function ChapterLoot() {
+    const { items, heartLeft } = chapterLootOf(chIdx, meta?.mossHeartStages);
+    const rowLabel = { fontSize: 11, color: "var(--hotaru)", letterSpacing: ".1em", marginBottom: 3 };
+    const rowText = { fontSize: 12, color: "var(--paper)", lineHeight: 1.7 };
+    return (
+      <div data-ch-loot={chIdx + 1} style={{ marginTop: 6, paddingBottom: 4 }}>
+        <div className="kw-bestiary-boss-sep"><Hash />この章で手に入るもの</div>
+        <div style={{ padding: "8px 10px", border: "1px solid rgba(157,180,166,.18)", borderRadius: 8, background: "rgba(157,180,166,.04)" }}>
+          <div style={rowLabel}>道中の敵</div>
+          <div style={rowText}>武器・防具・道具(武器と防具は全種類。深い章ほど強い)</div>
+          <div data-loot-items style={{ fontSize: 11, color: "var(--mist)", lineHeight: 1.7, marginBottom: 8 }}>
+            道具の出やすい順: {items.map((id) => CONSUMABLES[id].label).join(" › ")}
+          </div>
+          <div style={rowLabel}>章の主</div>
+          <div style={rowText}>伝説の武器・エピックの防具(倒すたびに1つずつ)</div>
+          <div data-loot-heart={heartLeft ? "left" : "done"} style={{ fontSize: 11, lineHeight: 1.7, color: heartLeft ? "#8fd39a" : "var(--mist)" }}>
+            苔の心臓: {heartLeft ? "この章の主がまだ1つ落とします" : "この章ではもう落としません"}
+          </div>
         </div>
       </div>
     );
@@ -3527,6 +3565,7 @@ function BestiaryOverlay({ meta, onClose }) {
                 <EntryCell isBoss={true} />
               </div>
             </div>
+            <ChapterLoot />
           </div>
         )}
       </div>
