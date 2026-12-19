@@ -1000,7 +1000,9 @@ const DEFAULT_META = { slots: 1, deaths: 0, bestFloor: 1, clears: 0, rushBest: 0
   // (starterState は常に武器を1本持たせるので、ラン開始が一度でもあれば true になる)。
   everHadWeapon: false,
   // 袋の中身の並び順。"type" = 種類別(かつ同種内はレア度順、既定) / "acquired" = 入手順。
-  bagSortMode: "type" };
+  bagSortMode: "type",
+  // 今週の目標(WEEKLY_GOALS)を達成した記録 [{ week, id }]。称号はここから数える。結晶などは配らない。
+  weeklyGoals: [] };
 const COMPENSATION_DEW_AMOUNT = 5;
 
 /* ------------------------------------------------------------
@@ -1033,6 +1035,48 @@ const consumeRushAttempt = (meta) => {
   const today = rewardAdTodayKey();
   const rd = meta?.rushDaily;
   return { ...meta, rushDaily: { date: today, count: rd && rd.date === today ? rd.count + 1 : 1 } };
+};
+
+/* ------------------------------------------------------------
+   今週の目標 — 週替わりの小さな目標(例: 第3章のボスを斧を持って倒す)。
+   報酬は称号と記録だけ。精の結晶・アイテム・強さは配らない(方針: 結晶の量と難易度は変えない)。
+   週の境目は日本時間の月曜0時(広告・祠と同じ JST)。全員に同じ目標が出る。
+   判定はボス撃破のとき(通常の冒険のみ。ボスラッシュは対象外)。章クリアの画面に出すため、第1〜9章に限る。
+------------------------------------------------------------ */
+// weapon: そのボスを倒したとき、武器の枠にその種類の武器があること / hpHalf: 体力が半分以上残っていること
+const WEEKLY_GOALS = [
+  { id: "g01", stage: 1, weapon: "dagger", title: "森の小太刀" },
+  { id: "g02", stage: 2, hpHalf: true, title: "胞子をかわす者" },
+  { id: "g03", stage: 3, weapon: "axe", title: "巨像砕き" },
+  { id: "g04", stage: 1, weapon: "bow", title: "鹿追いの射手" },
+  { id: "g05", stage: 4, weapon: "staff", title: "花霞の術師" },
+  { id: "g06", stage: 2, weapon: "spear", title: "湿原の槍" },
+  { id: "g07", stage: 5, hpHalf: true, title: "晶洞の守り手" },
+  { id: "g08", stage: 3, weapon: "book", title: "遺跡の読み手" },
+  { id: "g09", stage: 6, weapon: "greatsword", title: "焔断ち" },
+  { id: "g10", stage: 4, weapon: "instrument", title: "花嵐の奏者" },
+  { id: "g11", stage: 7, hpHalf: true, title: "氷牙をしのぐ者" },
+  { id: "g12", stage: 1, hpHalf: true, title: "苔冠に挑む者" },
+];
+// 日本時間の月曜0時で切り替わる週の通し番号(1970-01-05 の週が 1)。
+const weeklyGoalWeek = (now = Date.now()) => Math.floor((Math.floor((now + 9 * 3600e3) / 86400e3) + 3) / 7);
+const weeklyGoalOf = (week = weeklyGoalWeek()) => WEEKLY_GOALS[((week % WEEKLY_GOALS.length) + WEEKLY_GOALS.length) % WEEKLY_GOALS.length];
+// 今週の目標が切り替わるまでの日数(月曜は7、日曜は1)。
+const weeklyGoalDaysLeft = (now = Date.now()) => 7 - ((Math.floor((now + 9 * 3600e3) / 86400e3) + 3) % 7);
+const weeklyGoalText = (goal) =>
+  `第${goal.stage}章のボスを、${goal.weapon ? `${WEAPON_TYPES[goal.weapon].label}を持って` : "体力を半分以上残して"}倒す`;
+// meta.weeklyGoals: 達成した記録 [{ week, id }](週ごとに1件まで)。旧セーブで無くても空として扱う。
+const weeklyGoalDoneThisWeek = (meta, week = weeklyGoalWeek()) => (meta?.weeklyGoals || []).some((r) => r.week === week);
+const weeklyGoalTitles = (meta) => {
+  const ids = new Set((meta?.weeklyGoals || []).map((r) => r.id));
+  return WEEKLY_GOALS.filter((g) => ids.has(g.id));
+};
+// ボスを倒した瞬間の状態が、目標の条件を満たしているか(純粋な判定。保存はしない)。
+const weeklyGoalMet = (goal, stage, st, maxHp) => {
+  if (!goal || goal.stage !== stage) return false;
+  if (goal.weapon && !(st.weapons || []).some((w) => w && w.type === goal.weapon)) return false;
+  if (goal.hpHalf && !((st.player?.hp || 0) * 2 >= maxHp)) return false;
+  return true;
 };
 
 /* ------------------------------------------------------------
@@ -5243,16 +5287,27 @@ export default function KiriwatariNoMori() {
       } else {
         // 章クリア: 次章から再出発できるようになる。継承枠は増やさない
         // (継承枠は宝樹の雫を変換した時だけ増える別の進行経路にする)。
+        // 今週の目標: 条件を満たしたら記録と称号だけを残す(結晶・アイテムは配らない)。週に1回まで。
+        const week = weeklyGoalWeek();
+        const goal = weeklyGoalOf(week);
+        const goalMet = !weeklyGoalDoneThisWeek(metaRef.current, week)
+          && weeklyGoalMet(goal, stage, st, maxHpOf(st, metaRef.current));
         const m2 = updateMeta((m) => {
           const mhStages = drops.some((d) => d.itemId === "mossHeart")
             ? [...(m.mossHeartStages || []), sIdx]
             : (m.mossHeartStages || []);
+          const goals = m.weeklyGoals || [];
           return {
             ...m, mossHeartStages: mhStages,
             bestFloor: Math.max(m.bestFloor, st.floor),
             checkpoint: Math.max(m.checkpoint || 1, stage + 1),
+            weeklyGoals: goalMet && !goals.some((r) => r.week === week) ? [...goals, { week, id: goal.id }] : goals,
           };
         });
+        s.weeklyGoalDone = goalMet ? goal.id : null;
+        if (goalMet) {
+          try { window.webkit?.messageHandlers?.progress?.postMessage({ event: "weekly_goal_done", goal: goal.id }); } catch (_) {}
+        }
         s.phase = "clear";
         // 進行度をFirebaseに記録(章クリア=到達点更新)
         try { window.webkit?.messageHandlers?.progress?.postMessage({ event: "stage_clear", stage, checkpoint: m2.checkpoint }); } catch (_) {}
@@ -6312,6 +6367,22 @@ export default function KiriwatariNoMori() {
             {meta.inherited?.length > 0 && <> ／ 継承品 {meta.inherited.length} 点</>}
             {meta.clears > 0 && <> ／ 百層踏破 {meta.clears} 回</>}
           </div>
+          {/* 今週の目標(報酬は称号と記録だけ)。押すと称号の一覧 */}
+          {(() => {
+            const goal = weeklyGoalOf();
+            const done = weeklyGoalDoneThisWeek(meta);
+            return (
+              <button data-act="weekly-goal" className="kw-btn ghost"
+                style={{ marginTop: 10, padding: "8px 16px", fontSize: 12.5, lineHeight: 1.6, textAlign: "center",
+                  borderColor: done ? "rgba(232,180,74,.5)" : undefined, color: done ? "var(--hotaru)" : undefined }}
+                onClick={() => setG((s) => ({ ...s, weeklyTitles: true }))}>
+                <div style={{ fontSize: 11, color: "var(--mist)", letterSpacing: ".15em" }}>
+                  今週の目標{done ? " ─ 達成" : `（あと${weeklyGoalDaysLeft()}日）`}
+                </div>
+                <div>{done ? "✓ " : ""}{weeklyGoalText(goal)}</div>
+              </button>
+            );
+          })()}
           <div style={{ display: "flex", gap: 10, justifyContent: "center", marginTop: 14 }}>
             <button className="kw-btn ghost" style={{ fontSize: 12, padding: "6px 16px", opacity: .65 }}
               onClick={writeReview}>
@@ -6723,6 +6794,36 @@ export default function KiriwatariNoMori() {
         {g.bestiary && (
           <BestiaryOverlay meta={meta} onClose={() => setG((s) => ({ ...s, bestiary: false }))} />
         )}
+        {g.weeklyTitles && (() => {
+          const goal = weeklyGoalOf();
+          const owned = new Set(weeklyGoalTitles(meta).map((x) => x.id));
+          const close = () => setG((s) => ({ ...s, weeklyTitles: false }));
+          return (
+            <div data-kw="weekly-titles" className="kw-overlay top" onClick={close}>
+              <div className="kw-panel kw-sheet" style={{ maxWidth: 420 }} onClick={(e) => e.stopPropagation()}>
+                <h3 style={{ color: "var(--hotaru)", letterSpacing: ".2em", textAlign: "center", margin: "4px 0 6px", fontSize: 17 }}>称 号</h3>
+                <div className="kw-sub" style={{ textAlign: "center", fontSize: 12.5 }}>
+                  毎週月曜に、目標が替わります。達成すると称号が残ります。<br />
+                  <span style={{ color: "var(--mist)" }}>今週: {weeklyGoalText(goal)}</span>
+                </div>
+                <div style={{ fontSize: 12, color: "var(--mist)", textAlign: "center", margin: "8px 0" }}>
+                  集めた称号 {owned.size} ／ {WEEKLY_GOALS.length}　達成 {(meta.weeklyGoals || []).length} 週
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+                  {WEEKLY_GOALS.map((x) => (
+                    <div key={x.id} className="kw-panel" style={{ padding: "6px 8px", fontSize: 12.5, textAlign: "center",
+                      color: owned.has(x.id) ? "var(--hotaru)" : "var(--mist)", opacity: owned.has(x.id) ? 1 : 0.6 }}>
+                      {owned.has(x.id) ? x.title : "？？？"}
+                    </div>
+                  ))}
+                </div>
+                <div className="kw-actions" style={{ justifyContent: "center" }}>
+                  <button className="kw-btn ghost" onClick={close}>閉じる</button>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
         {previewBadge}
         {showEventBanner && meta && eventStatus(meta).available && eventStatus(meta).period.named && (
           <div className="kw-overlay top" onClick={() => setShowEventBanner(false)}>
@@ -7778,6 +7879,15 @@ export default function KiriwatariNoMori() {
               霧の向こうに、第{stageOf(g.floor) + 2}章「{STAGES[Math.min(9, stageOf(g.floor) + 1)].name}」への降り口が見えている。<br /><br />
               <b style={{ color: "var(--hotaru)" }}>報酬:</b> 以後、死んでもこの先の章から再開できる ／ 主の戦利品
             </div>
+            {g.weeklyGoalDone && (() => {
+              const goal = WEEKLY_GOALS.find((x) => x.id === g.weeklyGoalDone);
+              return goal ? (
+                <div data-kw="weekly-goal-done" className="kw-notice" style={{ marginTop: 10, borderColor: "rgba(232,180,74,.5)", color: "var(--hotaru)", textAlign: "center" }}>
+                  今週の目標を達成 ─ 称号「{goal.title}」
+                  <div style={{ fontSize: 11.5, color: "var(--mist)", marginTop: 2 }}>{weeklyGoalText(goal)}</div>
+                </div>
+              ) : null;
+            })()}
             <div className="kw-grid" style={{ textAlign: "left" }}>
               {g.drops.map((d) => <ItemCell key={d.id} item={d} onClick={() => takeDrop(d)} actionLabel="拾う / 装備" hint={hintFor(d)} />)}
               <WeaponPressNote drops={g.drops} />

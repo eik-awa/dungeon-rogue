@@ -324,6 +324,9 @@ struct GameWebView: UIViewRepresentable {
                 if let clears = body["clears"] as? Int {
                     Analytics.setUserProperty(String(clears), forName: "total_clears")
                 }
+            case "weekly_goal_done":
+                // 今週の目標を達成した(報酬は称号と記録だけ)。goal は g01〜g12。
+                Analytics.logEvent("weekly_goal_done", parameters: ["goal": str("goal")])
             case "reward_granted", "reward_lost":
                 // 視聴完了した広告の報酬を渡せたか(ネイティブの reward_ad_completed と突き合わせる)。
                 Analytics.logEvent(event, parameters: ["context": str("context"), "reason": str("reason")])
