@@ -1,5 +1,5 @@
 {
-  "originHash" : "d05e122ec400213dd8097a8e58be3eceeb698c3e91cc6f223712ce19c2e6a6b6",
+  "originHash" : "45a0fb1a168f913df4ee8d7fe35dbb7285e21bc32b96988c99a224b2150d0518",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -11,12 +11,30 @@
       }
     },
     {
+      "identity" : "adsglobalpackage",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/bytedance/AdsGlobalPackage",
+      "state" : {
+        "revision" : "7ba0373119740bbf5c705491dce238e85811934c",
+        "version" : "8.5.0-release.6"
+      }
+    },
+    {
       "identity" : "app-check",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/google/app-check.git",
       "state" : {
         "revision" : "3e33dd27dd4c69bd81c7c81fe61d8ccf58846902",
         "version" : "11.3.1"
+      }
+    },
+    {
+      "identity" : "fbaudiencenetwork",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/facebook/FBAudienceNetwork",
+      "state" : {
+        "revision" : "4a7051592f50bb276c7346d5751967cdbbd64ac6",
+        "version" : "6.22.1"
       }
     },
     {
@@ -101,12 +119,30 @@
       }
     },
     {
+      "identity" : "levelplay-facebook-adapter-swift-package",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ironsource-mobile/LevelPlay-Facebook-Adapter-Swift-Package",
+      "state" : {
+        "branch" : "main",
+        "revision" : "ae4c492c3632fde75574925ab0280556893908b5"
+      }
+    },
+    {
       "identity" : "levelplay-mintegral-adapter-swift-package",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ironsource-mobile/LevelPlay-Mintegral-Adapter-Swift-Package",
       "state" : {
         "branch" : "main",
         "revision" : "6589db080bf32ce508f1d26025b4206df4155b3c"
+      }
+    },
+    {
+      "identity" : "levelplay-pangle-adapter-swift-package",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ironsource-mobile/LevelPlay-Pangle-Adapter-Swift-Package",
+      "state" : {
+        "branch" : "main",
+        "revision" : "69895ef10450cc993160215fe286e09454bbae1a"
       }
     },
     {

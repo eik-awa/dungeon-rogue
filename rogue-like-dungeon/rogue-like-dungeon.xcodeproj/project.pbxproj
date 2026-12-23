@@ -10,6 +10,8 @@
 		094E88F6DC6E47CAAE406A19 /* UnityMediationSDK in Frameworks */ = {isa = PBXBuildFile; productRef = C8FF678295DF4217AA51F027 /* UnityMediationSDK */; };
 		47E4B63D7214B8D0F6205020 /* Pods_rogue_like_dungeon.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 417833C301E34F484AA67816 /* Pods_rogue_like_dungeon.framework */; };
 		67E1A8D48DF9B50CD7CB0D50 /* UnityAdsAdapter in Frameworks */ = {isa = PBXBuildFile; productRef = 9A5F83529AA51301495ACBA2 /* UnityAdsAdapter */; };
+		A1B2C3D4E5F60718293A4B5C /* PangleAdapter in Frameworks */ = {isa = PBXBuildFile; productRef = B1C2D3E4F5061728394A5B6C /* PangleAdapter */; };
+		A2B3C4D5E6F70819203A4B5D /* FacebookAdapter in Frameworks */ = {isa = PBXBuildFile; productRef = B2C3D4E5F6071829304A5B6D /* FacebookAdapter */; };
 		7D3A1E5B9C2F4A6E8B0D1C3A /* MintegralAdapter in Frameworks */ = {isa = PBXBuildFile; productRef = 5C8E2A7D1F3B4E6A9C0D2B4E /* MintegralAdapter */; };
 		C2AA65AC302CA1F60030F570 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = C2AA65AB302CA1F60030F570 /* FirebaseAnalytics */; };
 		C2C2C7793034A571006CAA84 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = C2C2C7783034A571006CAA84 /* FirebaseRemoteConfig */; };
@@ -53,6 +55,8 @@
 				094E88F6DC6E47CAAE406A19 /* UnityMediationSDK in Frameworks */,
 				67E1A8D48DF9B50CD7CB0D50 /* UnityAdsAdapter in Frameworks */,
 				7D3A1E5B9C2F4A6E8B0D1C3A /* MintegralAdapter in Frameworks */,
+				A2B3C4D5E6F70819203A4B5D /* FacebookAdapter in Frameworks */,
+				A1B2C3D4E5F60718293A4B5C /* PangleAdapter in Frameworks */,
 				47E4B63D7214B8D0F6205020 /* Pods_rogue_like_dungeon.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -122,6 +126,8 @@
 				C2C2C7783034A571006CAA84 /* FirebaseRemoteConfig */,
 				9A5F83529AA51301495ACBA2 /* UnityAdsAdapter */,
 				5C8E2A7D1F3B4E6A9C0D2B4E /* MintegralAdapter */,
+				B2C3D4E5F6071829304A5B6D /* FacebookAdapter */,
+				B1C2D3E4F5061728394A5B6C /* PangleAdapter */,
 			);
 			productName = "rogue-like-dungeon";
 			productReference = C2B762EF2FFE65F700E7C6CA /* rogue-like-dungeon.app */;
@@ -156,6 +162,8 @@
 				C2AA65AA302CA1F60030F570 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				51B37F0F95F561D5653BAB1C /* XCRemoteSwiftPackageReference "LevelPlay-UnityAds-Adapter-Swift-Package" */,
 				3E9B6C1A8D2F4B7E0A5C1D3F /* XCRemoteSwiftPackageReference "LevelPlay-Mintegral-Adapter-Swift-Package" */,
+				C2D3E4F506172839405A6B7D /* XCRemoteSwiftPackageReference "LevelPlay-Facebook-Adapter-Swift-Package" */,
+				C1D2E3F405162738495A6B7C /* XCRemoteSwiftPackageReference "LevelPlay-Pangle-Adapter-Swift-Package" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = C2B762F02FFE65F700E7C6CA /* Products */;
@@ -463,6 +471,22 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		C2D3E4F506172839405A6B7D /* XCRemoteSwiftPackageReference "LevelPlay-Facebook-Adapter-Swift-Package" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ironsource-mobile/LevelPlay-Facebook-Adapter-Swift-Package";
+			requirement = {
+				branch = main;
+				kind = branch;
+			};
+		};
+		C1D2E3F405162738495A6B7C /* XCRemoteSwiftPackageReference "LevelPlay-Pangle-Adapter-Swift-Package" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ironsource-mobile/LevelPlay-Pangle-Adapter-Swift-Package";
+			requirement = {
+				branch = main;
+				kind = branch;
+			};
+		};
 		3E9B6C1A8D2F4B7E0A5C1D3F /* XCRemoteSwiftPackageReference "LevelPlay-Mintegral-Adapter-Swift-Package" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/ironsource-mobile/LevelPlay-Mintegral-Adapter-Swift-Package";
@@ -498,6 +522,16 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		B2C3D4E5F6071829304A5B6D /* FacebookAdapter */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C2D3E4F506172839405A6B7D /* XCRemoteSwiftPackageReference "LevelPlay-Facebook-Adapter-Swift-Package" */;
+			productName = FacebookAdapter;
+		};
+		B1C2D3E4F5061728394A5B6C /* PangleAdapter */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C1D2E3F405162738495A6B7C /* XCRemoteSwiftPackageReference "LevelPlay-Pangle-Adapter-Swift-Package" */;
+			productName = PangleAdapter;
+		};
 		5C8E2A7D1F3B4E6A9C0D2B4E /* MintegralAdapter */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 3E9B6C1A8D2F4B7E0A5C1D3F /* XCRemoteSwiftPackageReference "LevelPlay-Mintegral-Adapter-Swift-Package" */;
