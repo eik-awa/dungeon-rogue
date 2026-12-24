@@ -1709,6 +1709,9 @@ html, body { color: var(--paper); font-family: var(--font-body); }
 .kw-float { position: absolute; left: 50%; top: 8%; transform: translateX(-50%);
   font-family: var(--font-display); font-weight: 800; pointer-events: none;
   animation: kwRise 1s ease forwards; white-space: nowrap; z-index: 5; text-shadow: 0 2px 8px rgba(0,0,0,.7); }
+/* 敵の行動の言葉(攻撃・武器封じなど)。ダメージの数字と見分けがつくよう、下地を付けて札の上の端に出す */
+.kw-float.act { top: -6px; font-family: var(--font-body); font-weight: 700; letter-spacing: .04em;
+  padding: 1px 8px; border-radius: 9px; background: rgba(10,18,14,.82); border: 1px solid rgba(232,212,160,.4); }
 @keyframes kwRise { 0% { opacity: 0; transform: translate(-50%, 8px) scale(.8); }
   18% { opacity: 1; transform: translate(-50%, -4px) scale(1.12); }
   100% { opacity: 0; transform: translate(-50%, -46px) scale(1); } }
@@ -2251,6 +2254,41 @@ function EnemyInfoSheet({ e, onClose }) {
   );
 }
 
+/* 敵の行動を、その敵の札に短く浮かべる(レビューの要望: 相手の行動の文を見やすい位置に)。表示だけ。
+   敵ごとの行動のあとに、その行動で増えたログ(その敵の名前で始まる行)から言葉を作る。ログと同じ事実を短く言い直すだけで、
+   ダメージ・効果・乱数には触れない。合うものが無ければ何も出さない。 */
+const ENEMY_ACT_WORDS = [
+  ["の攻撃。回避", "攻撃(回避)"],
+  ["ダメージを受けた", "攻撃"],
+  ["武器封じ", "武器封じ"],
+  ["鞄封じ", "鞄封じ"],
+  ["構え崩し", "構え崩し"],
+  ["の毒!", "毒"],
+  ["穂先の毒", "毒"],
+  ["の癒し", "癒し"],
+  ["の威圧", "威圧"],
+  ["の不協和音", "不協和音"],
+  ["傷を吸収", "吸収"],
+];
+function logsSinceKey(logs, markKey) {
+  if (!Array.isArray(logs)) return [];
+  if (markKey == null) return logs;
+  const i = logs.findIndex((l) => l.k === markKey);
+  return i < 0 ? [] : logs.slice(i + 1);
+}
+function enemyActLabel(lines, name) {
+  const words = [];
+  for (const l of lines) {
+    const text = l && l.text;
+    if (typeof text !== "string" || !text.startsWith(name)) continue;
+    const hit = ENEMY_ACT_WORDS.find(([key]) => text.includes(key));
+    if (hit && !words.includes(hit[1])) words.push(hit[1]);
+  }
+  // 2回攻撃で片方だけ回避したときは「攻撃」にまとめる
+  if (words.includes("攻撃") && words.includes("攻撃(回避)")) words.splice(words.indexOf("攻撃(回避)"), 1);
+  return words.join("・");
+}
+
 function EnemyCard({ e, disc, pending, hitId, floats, onAttack, compact, onInfo }) {
   const tap = useBattleTap(() => { if (pending && e.hp > 0) onAttack(pending, e.id); }, onInfo ? () => onInfo(e.id) : null);
   const d = disc[e.bookId] || { w: [], r: [] };
@@ -2268,7 +2306,7 @@ function EnemyCard({ e, disc, pending, hitId, floats, onAttack, compact, onInfo 
       role="button" aria-label={`${e.name}を狙う`} data-enemy-id={e.id}
     >
       {myFloats.map((f, i) => (
-        <div key={f.key} className="kw-float" style={{ color: f.color, fontSize: f.size, left: `calc(50% + ${floatOffsetX(i, myFloats.length)}px)` }}>{f.text}</div>
+        <div key={f.key} className={`kw-float${f.act ? " act" : ""}`} data-act={f.act ? f.text : undefined} style={{ color: f.color, fontSize: f.size, left: f.act ? "50%" : `calc(50% + ${floatOffsetX(i, myFloats.length)}px)` }}>{f.text}</div>
       ))}
       <div className="kw-eicon">
         <AssetIcon assetId={e.asset} size={e.boss ? 54 : compact ? 28 : 36} color={e.rare ? "var(--hotaru)" : "var(--mist)"} />
@@ -5404,6 +5442,8 @@ export default function KiriwatariNoMori() {
           }
         }
       }
+      // この敵の行動で増えるログの手前の印(行動のあとに、札に浮かべる言葉を作るため。表示だけ)
+      const actLogMark = s.logs.length ? s.logs[s.logs.length - 1].k : null;
       const weaken = e.atkDown > 0 ? 0.8 : 1;
       let dmg = Math.max(1, Math.round(e.atk * weaken * rnd(0.9, 1.1)) - def);
       // 武器の分身・写し身の旅人(ボスラッシュのシークレット戦): 武器ごとの攻撃を使ってくる。
@@ -5529,6 +5569,9 @@ export default function KiriwatariNoMori() {
         s = pushLog(s, e.boss && !e.secret ? `${e.name}の威圧。2ターンの間、こちらの火力が下がる。` : `${e.name}の不協和音。2ターンの間、こちらの火力が下がる。`);
       }
       if (e.atkDown > 0) e.atkDown -= 1;
+      // 行動した敵の札に、何をしたかを短く浮かべる(ダメージの数字と同じく1.1秒で消える。表示だけ)
+      const actLabel = enemyActLabel(logsSinceKey(s.logs, actLogMark), e.name);
+      if (actLabel) s = { ...s, floats: [...s.floats, { key: uid(), targetId: e.id, text: actLabel, color: "#e8d4a0", size: 13, t: Date.now(), act: true }] };
       setG({ ...s, enemies, player });
       await sleep(380);
       // stalled では打ち切らない: このループは常に gRef.current を再読込してから続けるので、
