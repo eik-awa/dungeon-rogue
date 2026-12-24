@@ -6037,12 +6037,17 @@ export default function KiriwatariNoMori() {
       .sort((a, b) => b[1] - a[1])
       .slice(0, slots).map(([it]) => it.id);
   }
+  // 選んだ品を外すのは2回押したときだけ。1回目は「もう一度押すと外れます」と出すだけにする。
+  // 誤タップで武器が外れたまま「生まれ変わる」を押し、その武器を失うことがあったため(レビューの要望)。
+  // unpickArmId は画面の中だけの一時的な状態で、保存しない。
   function togglePick(item) {
     setG((s) => {
-      const pick = s.pick.includes(item.id)
-        ? s.pick.filter((x) => x !== item.id)
-        : s.pick.length < (s.effSlots ?? meta.slots) ? [...s.pick, item.id] : s.pick;
-      return { ...s, pick };
+      if (s.pick.includes(item.id)) {
+        if (s.unpickArmId !== item.id) return { ...s, unpickArmId: item.id };
+        return { ...s, pick: s.pick.filter((x) => x !== item.id), unpickArmId: null };
+      }
+      const pick = s.pick.length < (s.effSlots ?? meta.slots) ? [...s.pick, item.id] : s.pick;
+      return { ...s, pick, unpickArmId: null };
     });
   }
   // 死亡時点で選べる転生先ステージ(既踏破済みの章のみ)。既定は現在のチェックポイント。
@@ -7788,15 +7793,24 @@ export default function KiriwatariNoMori() {
               </div>
             )}
             <div className="kw-actions sticky">
-              <div style={{ alignSelf: "center", fontSize: 13, color: g.pick.length >= (g.effSlots ?? meta.slots) ? "var(--hotaru)" : "var(--mist)", marginRight: "auto" }}>
-                選択 {g.pick.length} / {g.effSlots ?? meta.slots}
-              </div>
+              {(() => {
+                const armed = g.unpickArmId && g.pick.includes(g.unpickArmId) ? allOwned(g).find((x) => x.id === g.unpickArmId) : null;
+                return armed ? (
+                  <div data-unpick-arm style={{ alignSelf: "center", fontSize: 12.5, color: "var(--danger)", marginRight: "auto", textAlign: "left" }}>
+                    もう一度押すと「{armed.name}」を外します
+                  </div>
+                ) : (
+                  <div style={{ alignSelf: "center", fontSize: 13, color: g.pick.length >= (g.effSlots ?? meta.slots) ? "var(--hotaru)" : "var(--mist)", marginRight: "auto" }}>
+                    選択 {g.pick.length} / {g.effSlots ?? meta.slots}
+                  </div>
+                );
+              })()}
               {(meta.dewBank || 0) > 0 && (
                 <button className="kw-btn ghost" onClick={() => setG((s) => ({ ...s, skillTree: true }))}>
                   <Sparkles size={11} style={{ display: "inline", marginRight: 4 }} />スキルツリー ({meta.dewBank}個)
                 </button>
               )}
-              <button className="kw-btn ghost" onClick={() => setG((s) => ({ ...s, pick: [] }))}>全て外す</button>
+              <button className="kw-btn ghost" onClick={() => setG((s) => ({ ...s, pick: [], unpickArmId: null }))}>全て外す</button>
               <button className="kw-btn primary" onClick={rebirth}>
                 {g.pick.length > 0 ? `${g.pick.length}点と共に、生まれ変わる` : "何も持たずに、生まれ変わる"}
               </button>
