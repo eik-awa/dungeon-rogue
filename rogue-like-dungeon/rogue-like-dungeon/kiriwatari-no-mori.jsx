@@ -4462,6 +4462,7 @@ export default function KiriwatariNoMori() {
 
   // タスクキル・中断後の再開。休息中なら休息を、戦闘中なら保存した敵のまま戦闘を復元する。
   function resumeRush(run) {
+    if (gRef.current?.screen === "run") return; // 連打で2回再開しない(startBossRush と同じ)
     const rush = run?.rush;
     if (!rush || !Number.isInteger(rush.idx) || rush.idx < 0 || rush.idx >= RUSH_TOTAL) {
       clearRush(); setSavedRush(null); return;
@@ -4490,6 +4491,7 @@ export default function KiriwatariNoMori() {
       if (!base.rush.reviveUsed && rewardAdUsesLeft(metaRef.current) > 0) {
         saveRun(offer.floor, offer.node, offer.player, offer.weapons, offer.armor, offer.inv, offer.cds, offer.lastRareSeen, offer.orbBagBonus, enemiesToSave(offer), null, null, runExtraOf(offer));
         setG(offer);
+        gRef.current = offer;
       } else finishRush(offer, false);
       return;
     }
@@ -4497,6 +4499,7 @@ export default function KiriwatariNoMori() {
     if (!restPhase) restored = savedEnemies.length > 0 ? { ...base, enemies: savedAll, turn: run.turn || 1 } : enterNode(base);
     saveRun(restored.floor, restored.node, restored.player, restored.weapons, restored.armor, restored.inv, restored.cds, restored.lastRareSeen, restored.orbBagBonus, enemiesToSave(restored), null, null, runExtraOf(restored));
     setG(restored);
+    gRef.current = restored;
   }
 
   // ボスを倒した。最後のボスなら踏破、そうでなければ休息(回復+強化を1つ選ぶ)へ。
@@ -4568,6 +4571,9 @@ export default function KiriwatariNoMori() {
 
   // ボスラッシュの終了(全ボス撃破 or 力尽きた)。倒した数に応じた精の結晶を受け取り、中断データを消す。
   function finishRush(st, cleared) {
+    // 二重の終了を弾く(すでに結果の画面なら、結晶をもう一度渡さない)。下で gRef.current を
+    // 結果の画面に合わせるので、同一ティック内の2回目はここで止まる。
+    if (gRef.current?.phase === "rushOver") return;
     bumpSeq();
     // 保存待ちの古い状態が、消したあとに書き戻されないようにする
     if (saveRunTimerRef.current) { clearTimeout(saveRunTimerRef.current); saveRunTimerRef.current = null; }
@@ -5353,7 +5359,18 @@ export default function KiriwatariNoMori() {
     saveDeadRun(stFainted.floor, stFainted.weapons, stFainted.armor, stFainted.inv, stFainted.orbBagBonus || 0, stFainted.orbSlotBonus || 0);
     setSavedRun(null);
     const effSlots = m2.slots + (stFainted.orbSlotBonus || 0);
-    setG({ ...stFainted, phase: "dead", pick: recommendPick(stFainted, effSlots), effSlots, rebirthStage: Math.min(m2.checkpoint || 1, 10) - 1 });
+    const dead = { ...stFainted, phase: "dead", pick: recommendPick(stFainted, effSlots), effSlots, rebirthStage: Math.min(m2.checkpoint || 1, 10) - 1 };
+    setG(dead);
+    gRef.current = dead; // 同一ティック内のもう1回の「あきらめる」が、案内の画面のままと見ないように
+  }
+
+  // 復活の案内の「あきらめる」。案内の画面のままのときだけ通す(連打ガード)。以前は描画時の g を
+  // そのまま渡していて、同時に2回押すと2回とも通り、ボスラッシュでは精の結晶が2回分入っていた。
+  function giveUpRevive() {
+    const s0 = gRef.current;
+    if (!s0 || s0.phase !== "reviveOffer" || s0.rewardAdPending) return;
+    if (s0.rush) finishRush(s0, false);
+    else finalizeDeath(s0);
   }
 
   /* ---------- 敵の行動 ---------- */
@@ -6051,8 +6068,12 @@ export default function KiriwatariNoMori() {
     return Array.from({ length: max }, (_, i) => i); // 0-based: 0=第1章 … max-1=最新到達章
   }
   async function rebirth() {
-    bumpSeq(); // 進行中の非同期シーケンスを無効化(S2-2)
     const s = gRef.current;
+    // 連打ガード: 死亡画面のままのときだけ通す。2回目の呼び出しは下で同期的に更新した
+    // gRef.current(新しい旅)を見て弾かれる。以前はこのガードも gRef の更新も無く、
+    // 「生まれ変わる」を同時に2回押すと、継承に選んだ宝樹の雫が精の結晶へ2回変換されていた。
+    if (!s || s.phase !== "dead") return;
+    bumpSeq(); // 進行中の非同期シーケンスを無効化(S2-2)
     const all = [...s.weapons.filter(Boolean), ...Object.values(s.armor).filter(Boolean), ...s.inv];
     const picked = all.filter((x) => s.pick.includes(x.id));
     // 宝樹の雫はアイテムとしてそのまま持ち越さず、選んだ時点で精の結晶へ自動変換する。
@@ -6088,6 +6109,7 @@ export default function KiriwatariNoMori() {
     const first = enterNode(base);
     saveRun(first.floor, first.node, first.player, first.weapons, first.armor, first.inv, first.cds, first.lastRareSeen, first.orbBagBonus, first.enemies, null, null, runExtraOf(first));
     setG(first);
+    gRef.current = first; // 同一ティック内のもう1回の呼び出しが、死亡画面のままと見ないように
     // 継承品はこの旅へ渡した時点で meta 上は消費済みにする。残しておくと、中断して
     // タイトルへ戻り再度始めるたびに同じ継承品が何度でも手に入ってしまう(無限増殖)。
     // metaRef.current を土台にする(直前の enterNode が seen を更新している可能性があるため)。
@@ -7732,7 +7754,7 @@ export default function KiriwatariNoMori() {
                 {g.rewardAdPending === "revive" || g.rewardAdPending === "rushRevive" ? "広告を読み込み中…（15秒ほどかかります）" : "広告を見て復活する"}
               </button>
               <button className="kw-btn ghost" style={{ fontSize: 13 }}
-                disabled={!!g.rewardAdPending} onClick={() => (g.rush ? finishRush(g, false) : finalizeDeath(g))}>あきらめる</button>
+                disabled={!!g.rewardAdPending} onClick={giveUpRevive}>あきらめる</button>
             </div>
             {rewardAdFailNote({ marginTop: 10 })}
           </div>
