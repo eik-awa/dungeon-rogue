@@ -3125,6 +3125,18 @@ function SkillTreeOverlay({ meta, onClose, onBuy, onDismissRefund, embedded = fa
           </div>
         )}
 
+        {/* 通常のタブ: 精の結晶の手に入れ方(レビューで「スキルツリーの使い方が分からない」と言われたため)。表示だけ。 */}
+        {!showRush && (
+          <div data-testid="skilltree-crystal-source" style={{ fontSize: 12, color: "var(--mist)", lineHeight: 1.7, marginBottom: 12, padding: "8px 12px", borderRadius: 8,
+            background: "rgba(232,180,74,.06)", border: "1px solid rgba(232,180,74,.2)" }}>
+            <b style={{ color: "var(--hotaru)" }}>精の結晶の手に入れ方</b><br />
+            {"宝樹の雫を使って「精の結晶 +1」を選びます。"}<br />
+            {"雫はおもに"}<b style={{ color: "var(--hotaru)" }}>金枝の精</b>{"(戦闘にまぎれる金色の精で、3ターンで逃げる)が落とします。"}<br />
+            {"倒れたときに継承に選んだ雫も、結晶に変わります。"}
+            {hasRushTab && <><br />{"ボスラッシュの報酬でも手に入ります。"}</>}
+          </div>
+        )}
+
         {/* 結晶還元通知 */}
         {!!meta?.skillRefundNotice && (
           <div style={{
