@@ -3384,6 +3384,15 @@ function chapterLootOf(stageIdx, mossHeartStages) {
   return { items, heartLeft };
 }
 
+/* 図鑑の章の画面に出す、金枝の精の出やすさ(レビューで「章が進むと出やすくなるのか」と2件聞かれた)。表示だけ。
+   - 出る確率は、戦闘に入るときの rareChanceOf(meta, floor) をそのまま読む(章ごとの基本の率 + スキル)。
+   - 一度出たあと、次に出るまで空く層の数は rareCooldownOf(floor) をそのまま読む。
+   - 落とす宝樹の雫は、どの章でも1つ(rollDrops の e.rare と同じ)。 */
+function chapterRareOf(stageIdx, m) {
+  const floor = stageIdx * 10 + 5;
+  return { pct: Math.round(rareChanceOf(m, floor) * 100), gap: rareCooldownOf(floor) };
+}
+
 function BestiaryOverlay({ meta, onClose }) {
   const [chIdx, setChIdx] = useState(null); // null = 章選択, number = 敵グリッド
   const [selected, setSelected] = useState(null); // { bookId, isBoss }
@@ -3450,6 +3459,7 @@ function BestiaryOverlay({ meta, onClose }) {
   // この章で手に入るもの(表示だけ)
   function ChapterLoot() {
     const { items, heartLeft } = chapterLootOf(chIdx, meta?.mossHeartStages);
+    const rare = chapterRareOf(chIdx, meta);
     const rowLabel = { fontSize: 11, color: "var(--hotaru)", letterSpacing: ".1em", marginBottom: 3 };
     const rowText = { fontSize: 12, color: "var(--paper)", lineHeight: 1.7 };
     return (
@@ -3465,6 +3475,11 @@ function BestiaryOverlay({ meta, onClose }) {
           <div style={rowText}>伝説の武器・エピックの防具(倒すたびに1つずつ)</div>
           <div data-loot-heart={heartLeft ? "left" : "done"} style={{ fontSize: 11, lineHeight: 1.7, color: heartLeft ? "#8fd39a" : "var(--mist)" }}>
             苔の心臓: {heartLeft ? "この章の主がまだ1つ落とします" : "この章ではもう落としません"}
+          </div>
+          <div style={{ ...rowLabel, marginTop: 8 }}>金枝の精</div>
+          <div style={rowText}>宝樹の雫を1つ落とします(どの章でも1つ)</div>
+          <div data-loot-rare={rare.pct} data-loot-rare-gap={rare.gap} style={{ fontSize: 11, color: "var(--mist)", lineHeight: 1.7 }}>
+            この章の道中の戦闘で、約{rare.pct}%の確率で現れます(スキルの効果を含む)。一度現れると、次に現れるのは{rare.gap}層先からです。深い章ほど現れやすく、間も短くなります。
           </div>
         </div>
       </div>
