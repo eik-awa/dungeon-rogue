@@ -2473,6 +2473,36 @@ function WeaponTraitLines({ w }) {
   );
 }
 
+/* 武器の詳細に出す「ダメージの目安」。武器種ごとの1撃の倍率は attackWith() の hit(...) の倍率と必ず一致させる
+   (短剣は会心でないとき、弓は狙った敵への1撃、本・楽器は1体あたり)。表示だけで、ダメージの計算には使わない。 */
+const WEAPON_HIT_MULT = { dagger: 1, greatsword: 2.2, axe: 1.6, bow: 1, spear: 1.1, book: 1, staff: 1.4, instrument: 1 };
+const WEAPON_HIT_NOTE = { dagger: "1撃あたり。2回攻撃します", bow: "狙った敵への1撃", book: "敵1体あたり", instrument: "敵1体あたり" };
+function weaponDamageGuideOf(w) {
+  const m = WEAPON_HIT_MULT[w.type] ?? 1;
+  const v = enchantValueOf(w);
+  const weakMul = w.ench === "weakbane" ? AFF_WEAK + v : AFF_WEAK;
+  const resMul = w.ench === "resbreak" ? AFF_RES + v : AFF_RES;
+  const base = w.atk * m;
+  return { mult: m, weakMul: enchNum(weakMul), resMul: enchNum(resMul), normal: Math.round(base), weak: Math.round(base * weakMul), res: Math.round(base * resMul) };
+}
+function WeaponDamageGuide({ w }) {
+  const d = weaponDamageGuideOf(w);
+  const note = WEAPON_HIT_NOTE[w.type];
+  return (
+    <div className="kw-trait-box kw-dmg-guide" style={{ marginTop: 8 }}>
+      <div className="kw-trait-cap">ダメージの目安{note ? `(${note})` : ""}</div>
+      <div className="kw-dmg-nums" style={{ fontSize: 13, lineHeight: 1.75, color: "var(--paper)" }}>
+        ふつう 約{d.normal}・弱点 約{d.weak}・耐性 約{d.res}
+      </div>
+      <div style={{ fontSize: 11.5, lineHeight: 1.7, color: "var(--mist)", marginTop: 2 }}>
+        <div>{`1撃のダメージ = 攻撃力 ${w.atk} × 武器の倍率 ${d.mult}倍 × 相性(弱点 ${d.weakMul}倍・耐性 ${d.resMul}倍) − 敵の防御力`}</div>
+        <div>上下に1割ほどぶれます。最低でも1は入ります。</div>
+        <div>上の数は、敵の防御力を引く前の値です。属性のスキル・力の刻印・攻撃が上がる道具で、さらに増えます。</div>
+      </div>
+    </div>
+  );
+}
+
 /* 武器の詳細(長押しで開く) */
 function WeaponInfoSheet({ w, cd, onClose }) {
   const t = WEAPON_TYPES[w.type];
@@ -2492,6 +2522,7 @@ function WeaponInfoSheet({ w, cd, onClose }) {
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
           {t.tags.map((tag) => <span key={tag} className="kw-chip res">{tag}</span>)}
         </div>
+        <WeaponDamageGuide w={w} />
         <div className="kw-actions">
           <button className="kw-btn ghost" onClick={onClose}>閉じる</button>
         </div>
