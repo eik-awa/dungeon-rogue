@@ -594,6 +594,16 @@ function invCapOf(m, runBonus = 0) {
   const s = m?.skills || {};
   return 14 + (s.bagCapI ? 5 : 0) + (s.bagCapII ? 5 : 0) + (s.bagCapIII ? 6 : 0) + runBonus;
 }
+// 袋がいっぱいのときに「スキルツリーで広げられる」と案内する、次に習得できる鞄のスキル(レビューの要望)。
+// 表示だけ。順に bagCapI → II → III。すべて習得済みなら null。増える数は invCapOf の差から出す(値を二重に持たない)。
+const BAG_CAP_SKILLS = ["bagCapI", "bagCapII", "bagCapIII"];
+function nextBagCapSkill(m) {
+  const s = m?.skills || {};
+  const id = BAG_CAP_SKILLS.find((k) => !s[k]);
+  if (!id) return null;
+  const gain = invCapOf({ ...m, skills: { ...s, [id]: true } }) - invCapOf(m);
+  return { id, gain };
+}
 // 章ごとの金枝の精の基本出現率: 8〜12%は+1%刻み、以降+2%刻み
 const RARE_CHANCE_BY_STAGE = [0.08, 0.09, 0.10, 0.11, 0.12, 0.14, 0.16, 0.18, 0.20, 0.22];
 function rareChanceOf(m, floor = 0) {
@@ -7457,6 +7467,16 @@ export default function KiriwatariNoMori() {
             /* スクロール可能なアイテム一覧(タブとの間の余白もスクロール領域の中に持つ) */
             <div style={{ overflowY: "auto", flex: 1, padding: "10px 18px 16px" }}>
 
+            {(() => {
+              // 袋がいっぱいのとき、まだ鞄のスキルが残っていれば、広げ方を1行だけ案内する(表示だけ)
+              const nb = bagTabNow === "items" && g.inv.length >= invCap ? nextBagCapSkill(meta) : null;
+              if (!nb) return null;
+              return (
+                <div data-bag-cap-hint={nb.id} style={{ fontSize: 12, color: "var(--mist)", lineHeight: 1.7, margin: "0 0 8px" }}>
+                  袋の枠は、スキルツリーの「{SKILL_BY_ID[nb.id]?.name}」で{nb.gain}枠広げられます。
+                </div>
+              );
+            })()}
             {/* 道具(回復・バフ・攻撃・特殊)は種類ごとにまとめて、開いてすぐ見える位置に出す */}
             {bagTabNow === "items" && (() => {
               const inBattle = g.phase === "battle" && !g.gearPrep;
