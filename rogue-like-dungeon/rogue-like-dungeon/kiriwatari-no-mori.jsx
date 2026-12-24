@@ -1016,6 +1016,11 @@ const rewardAdUsesLeft = (meta) => {
   if (!ra || ra.date !== rewardAdTodayKey()) return REWARD_AD_DAILY_LIMIT;
   return Math.max(0, REWARD_AD_DAILY_LIMIT - ra.count);
 };
+// 回数が戻る時刻を、残り回数の横と使い切ったときに出す(「いつ戻るのか分からない」というレビューへの対応)。
+// 表示だけで、回数・報酬・日付の境目は変えない。
+const REWARD_AD_RESET_NOTE = `日本時間の0時に${REWARD_AD_DAILY_LIMIT}回に戻ります`;
+const rewardAdLeftText = (meta) => `本日あと${rewardAdUsesLeft(meta)}回(${REWARD_AD_RESET_NOTE})`;
+const REWARD_AD_USED_UP_TEXT = `本日の広告(1日${REWARD_AD_DAILY_LIMIT}回)は使い切りました。${REWARD_AD_RESET_NOTE}。`;
 const consumeRewardAdUse = (meta) => {
   const today = rewardAdTodayKey();
   const ra = meta?.rewardAd;
@@ -6864,7 +6869,7 @@ export default function KiriwatariNoMori() {
                 朝・昼・夜に1回ずつ挑戦できます。<br />
                 金枝の古精を捕まえると宝樹の雫が1つもらえ、<br />
                 精の結晶か継承枠に変えられます。
-                {rewardAdUsesLeft(meta) > 0 && <><br />広告を見ると、雫が2つになります。</>}
+                {rewardAdUsesLeft(meta) > 0 ? <><br />広告を見ると、雫が2つになります。</> : <><br /><span data-ad-used-up style={{ fontSize: 12, color: "var(--paper-dim)" }}>{REWARD_AD_USED_UP_TEXT}</span></>}
               </div>
               {/* 今日の時間表 */}
               <div className="kw-shrine-table" style={{ marginTop: 14, textAlign: "left", border: "1px solid rgba(157,180,166,.18)", borderRadius: 8, overflow: "hidden" }}>
@@ -6887,7 +6892,7 @@ export default function KiriwatariNoMori() {
                   );
                 })}
               </div>
-              <div style={{ fontSize: 11, color: "var(--paper-dim)", marginTop: 6 }}>時刻は日本時間。5:00 で日付が変わります。<br />報酬2倍の広告は、ほかの広告と合わせて1日5回までです。</div>
+              <div style={{ fontSize: 11, color: "var(--paper-dim)", marginTop: 6 }}>時刻は日本時間。5:00 で日付が変わります。<br />報酬2倍の広告は、ほかの広告と合わせて1日{REWARD_AD_DAILY_LIMIT}回までです({REWARD_AD_RESET_NOTE})。</div>
               {est.period.featuredApp && (
                 <div style={{ marginTop: 14, textAlign: "left" }}>
                   <div style={{ fontSize: 11.5, color: "var(--mist)", marginBottom: 6, textAlign: "center" }}>{est.period.featuredNote}</div>
@@ -6972,6 +6977,12 @@ export default function KiriwatariNoMori() {
                   onClick={() => requestRewardAd("eventDew")}>
                   {adPending ? "広告を読み込み中…（15秒ほどかかります）" : `広告を見て報酬を2倍にする（本日あと${rewardAdUsesLeft(meta)}回）`}
                 </button>
+              )}
+              {canAd && !adPending && (
+                <div style={{ textAlign: "center", fontSize: 11.5, color: "var(--paper-dim)", marginTop: 4 }}>{REWARD_AD_RESET_NOTE}</div>
+              )}
+              {!ev.adClaimed && !ev.reward2x && rewardAdUsesLeft(meta) <= 0 && (
+                <div data-ad-used-up style={{ textAlign: "center", fontSize: 12, color: "var(--paper-dim)", marginBottom: 12, lineHeight: 1.75 }}>{REWARD_AD_USED_UP_TEXT}</div>
               )}
               {!ev.adClaimed && !ev.reward2x && rewardAdFailNote({ marginTop: 8 })}
               {canAd && (
@@ -7181,6 +7192,9 @@ export default function KiriwatariNoMori() {
                       <WeaponPressNote drops={g.drops} />
                     </div>}
                 {dewRetry}
+                {g.drops.some((d) => d.itemId === "dew") && !g.dewAdClaimed && rewardAdUsesLeft(meta) <= 0 && (
+                  <div data-ad-used-up style={{ fontSize: 12, color: "var(--paper-dim)", marginTop: 10, lineHeight: 1.75 }}>{REWARD_AD_USED_UP_TEXT}</div>
+                )}
                 {bagOverNow > 0 && <div className="kw-notice" style={{ marginTop: 12 }}>{bagOverText(bagOverNow)}</div>}
                 <div className="kw-actions sticky" style={{ justifyContent: "center" }}>
                   <button className="kw-btn ghost" disabled={!!g.rewardAdPending || bagOverNow > 0} onClick={tryProceed}>先へ進む →</button>
@@ -7230,6 +7244,9 @@ export default function KiriwatariNoMori() {
                 )}
                 {g.full && g.inv.length >= invCap && <div className="kw-notice">袋がいっぱいで拾えませんでした。「袋」から不要な物を捨てるか、置いて進みましょう。</div>}
                 {dewRetry}
+                {g.drops.some((d) => d.itemId === "dew") && !g.dewAdClaimed && rewardAdUsesLeft(meta) <= 0 && (
+                  <div data-ad-used-up style={{ fontSize: 12, color: "var(--paper-dim)", marginTop: 10, lineHeight: 1.75 }}>{REWARD_AD_USED_UP_TEXT}</div>
+                )}
                 {bagOverNow > 0 && <div className="kw-notice" style={{ marginTop: 12 }}>{bagOverText(bagOverNow)}</div>}
                 <div className="kw-actions sticky" style={{ justifyContent: "center" }}>
                   {g.drops.length > 0 && <button className="kw-btn ghost" onClick={takeAllDrops}>全部拾う</button>}
@@ -7699,7 +7716,7 @@ export default function KiriwatariNoMori() {
                   disabled={!!g.rewardAdPending} onClick={() => requestRewardAd("rushCrystal")}>
                   {g.rewardAdPending === "rushCrystal" ? "広告を読み込み中…" : `動画を見て、結晶を2倍にする(+${Math.max(1, Math.ceil(g.rushResult.crystals * RUSH.adCrystalPct))}個)`}
                 </button>
-                <div style={{ fontSize: 11.5, color: "var(--paper-dim)", marginTop: 4 }}>本日あと{rewardAdUsesLeft(meta)}回</div>
+                <div style={{ fontSize: 11.5, color: "var(--paper-dim)", marginTop: 4 }}>{rewardAdLeftText(meta)}</div>
                 {rewardAdFailNote({ marginTop: 6 })}
               </div>
             )}
@@ -7724,7 +7741,7 @@ export default function KiriwatariNoMori() {
                 <>広告を見ると、HP満タンでこの場に踏みとどまれる。<br />
                   この転生で<b style={{ color: "var(--hotaru)" }}>1度だけ</b>使えます。</>
               )}<br />
-              <span style={{ fontSize: 12, color: "var(--paper-dim)" }}>本日あと{rewardAdUsesLeft(meta)}回</span>
+              <span style={{ fontSize: 12, color: "var(--paper-dim)" }}>{rewardAdLeftText(meta)}</span>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 16 }}>
               <button className="kw-btn primary" style={{ fontSize: 13 }}
@@ -8009,7 +8026,7 @@ export default function KiriwatariNoMori() {
             <h3 style={{ color: "var(--hotaru)", letterSpacing: ".2em", margin: "8px 0 4px", fontSize: 16 }}>宝 樹 の 雫</h3>
             <div style={{ fontSize: 13, color: "var(--mist)", lineHeight: 1.9, marginBottom: 16 }}>
               広告を視聴すると、<br />雫をもう1個もらえます。<br />
-              <span style={{ fontSize: 12, color: "var(--paper-dim)" }}>本日あと{rewardAdUsesLeft(meta)}回</span>
+              <span style={{ fontSize: 12, color: "var(--paper-dim)" }}>{rewardAdLeftText(meta)}</span>
             </div>
             <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
               {/* 押してもこの画面は閉じない: 読み込み中の表示を出し続け、結果(成功/失敗)が届いてから閉じる */}
