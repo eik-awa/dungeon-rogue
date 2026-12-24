@@ -5885,8 +5885,30 @@ export default function KiriwatariNoMori() {
     ns.inv = [...ns.inv, item];
     return { ...ns, full: false };
   }
+  // 袋がいっぱいで防具を拾えないとき、その場で今の防具と取り替える純関数。
+  // 外した防具は捨てずに戦利品の列へ置く(拾い直せる)。全部拾う(takeAllPure)では使わず、
+  // プレイヤーがその防具を1つ選んで押したときだけ。HP の増減は equipItem と同じく両方向に反映する。
+  function swapArmorFromDropPure(s, item) {
+    if (!s.drops.some((d) => d.id === item.id)) return s; // 多重タップで先に処理済み
+    if (item.kind !== "armor") return s;
+    const old = s.armor[item.slot];
+    if (!old) return s;
+    if (isItemProtected(old)) return s; // ロック中の防具は地面に置かない(置いて進むと失うため)
+    const hpDiff = (item.hp || 0) - (old.hp || 0);
+    if (s.player.hp + hpDiff < 1) return s; // 付け替えで倒れる場合はしない(equipItem と同じ)
+    const picked = autoLockItem(item, metaRef.current);
+    let ns = {
+      ...s,
+      armor: { ...s.armor, [item.slot]: picked },
+      drops: s.drops.map((d) => (d.id === item.id ? old : d)), // 同じ位置に今の防具を置く
+      full: false,
+    };
+    ns.player = { ...ns.player, hp: Math.max(1, Math.min(maxHpOf(ns), ns.player.hp + hpDiff)) };
+    return pushLog(ns, `${old.name}を外して置き、${picked.name}を身につけた。`);
+  }
   const takeDrop = (item) => {
-    const ns = takeDropPure(gRef.current, item);
+    let ns = takeDropPure(gRef.current, item);
+    if (ns.full && item.kind === "armor") ns = swapArmorFromDropPure(ns, item);
     setG(ns);
     scheduleSaveRun(ns);
   };
@@ -5969,8 +5991,10 @@ export default function KiriwatariNoMori() {
       const cur = st.armor[item.slot];
       if (!cur) return { text: "未装備の部位!", up: true };
       const dd = item.def - cur.def, dh = item.hp - cur.hp;
-      if (dd > 0 || dh > 0) return { text: `↑ 防 ${dd >= 0 ? "+" : ""}${dd} / HP ${dh >= 0 ? "+" : ""}${dh}`, up: dd + dh > 0 };
-      return { text: `↓ 防 ${dd} / HP ${dh}`, down: true };
+      // 袋がいっぱいでも、押せば今の防具と取り替えられる(外した防具は戦利品の列に置く)ことを添える
+      const swap = st.drops?.some((d) => d.id === item.id) && st.inv.length >= invCap && !isItemProtected(cur) && st.player.hp + (item.hp || 0) - (cur.hp || 0) >= 1 ? " ・押すと取り替え" : "";
+      if (dd > 0 || dh > 0) return { text: `↑ 防 ${dd >= 0 ? "+" : ""}${dd} / HP ${dh >= 0 ? "+" : ""}${dh}${swap}`, up: dd + dh > 0 };
+      return { text: `↓ 防 ${dd} / HP ${dh}${swap}`, down: true };
     }
     return null;
   }
