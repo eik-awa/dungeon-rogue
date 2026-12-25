@@ -5334,6 +5334,8 @@ export default function KiriwatariNoMori() {
   // 死亡確定処理(復活オファーを断った/広告に失敗した場合もここを通る)
   function finalizeDeath(stFainted) {
     bumpSeq(); // 進行中の非同期シーケンスを無効化(S2-2)
+    // 倒れた画面の「最深を更新!」用。更新の前の最深と比べる(表示だけ。保存しない)
+    const prevBest = metaRef.current.bestFloor || 1;
     const m2 = updateMeta((m) => ({ ...m, deaths: m.deaths + 1, bestFloor: Math.max(m.bestFloor, stFainted.floor) }));
     // 進行度をFirebaseに記録(死亡=到達フロア)
     // 死因として、死亡時に残っていた先頭の敵を記録する(とどめを刺した敵とは限らない)
@@ -5353,7 +5355,7 @@ export default function KiriwatariNoMori() {
     saveDeadRun(stFainted.floor, stFainted.weapons, stFainted.armor, stFainted.inv, stFainted.orbBagBonus || 0, stFainted.orbSlotBonus || 0);
     setSavedRun(null);
     const effSlots = m2.slots + (stFainted.orbSlotBonus || 0);
-    setG({ ...stFainted, phase: "dead", pick: recommendPick(stFainted, effSlots), effSlots, rebirthStage: Math.min(m2.checkpoint || 1, 10) - 1 });
+    setG({ ...stFainted, phase: "dead", pick: recommendPick(stFainted, effSlots), effSlots, rebirthStage: Math.min(m2.checkpoint || 1, 10) - 1, deathNewBest: stFainted.floor > prevBest });
   }
 
   /* ---------- 敵の行動 ---------- */
@@ -7747,6 +7749,11 @@ export default function KiriwatariNoMori() {
         <div className="kw-overlay">
           <div className="kw-panel kw-sheet">
             <h2 style={{ color: "var(--danger)" }}>旅人は倒れた</h2>
+            {/* 今回たどり着いた層と、これまでの最深。最深を越えたら「最深を更新!」(表示だけ。報酬なし) */}
+            <div className="kw-death-depth" style={{ textAlign: "center", fontSize: 13, color: "var(--mist)", margin: "2px 0 8px" }}>
+              今回 <b style={{ color: "var(--paper)" }}>{floorLabel(g.floor)}</b> ／ 最深 {floorLabel(meta.bestFloor)}
+              {g.deathNewBest && <span className="kw-death-newbest" style={{ marginLeft: 8, color: "var(--hotaru)", fontWeight: 700 }}>最深を更新!</span>}
+            </div>
             <div className="kw-sub">
               しかし魂は森を巡り、また灯りの下へ還る。<br />
               <b style={{ color: "var(--hotaru)" }}>継承枠 {g.effSlots ?? meta.slots} つ</b>まで、次の生へ持ち越す品を選べます。ロック中のアイテムは優先して選ばれますが、枠を超えた分は、ほかのアイテムと同じく持ち越せません。{(g.effSlots ?? meta.slots) > meta.slots ? <span style={{ color: "var(--hotaru)", fontSize: 11.5 }}>（宝珠+{(g.effSlots ?? meta.slots) - meta.slots}）</span> : ""}<br />
