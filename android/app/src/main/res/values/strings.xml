@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ダンジョンローグ</string>
+    <string name="shrine_channel">宝樹の祠</string>
+    <string name="shrine_channel_desc">次の祠が開いたときのお知らせ</string>
+</resources>

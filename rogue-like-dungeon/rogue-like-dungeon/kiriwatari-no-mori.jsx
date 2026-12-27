@@ -25,6 +25,9 @@ import {
 // App Store 上の本アプリ(ダンジョンローグ)の数値 ID。レビュー投稿・他アプリ導線で使用。
 const APP_STORE_ID = "6788750579";
 const DEVELOPER_URL = "https://apps.apple.com/developer/eiki-ogawa/id1701253076";
+// Android 版で動いているか。Android のシェル(MainActivity)が window.kwPlatform = "android" を入れる。
+// iOS 版とテストは入れない。ほかのアプリは App Store にしか無いので、Android では紹介を出さない。
+const isAndroid = () => typeof window !== "undefined" && window.kwPlatform === "android";
 
 // 同じ開発者のほかのアプリ(設定の「ほかのアプリ」と記念イベントで紹介する)。
 // 紹介するのは深海戦航・ひとふで勇者・灰宮村の3本。説明は LP(appstore-landing-page/assets/apps.js)の紹介文をもとに短くしたもの。
@@ -1101,7 +1104,7 @@ const EVENT_PERIODS = [
   // 表示用(JST の月.日)
   startLabel: p.start.slice(5).replace("-", "."),
   endLabel: p.last.slice(5).replace("-", "."),
-  featuredApp: p.featured ? OTHER_APPS.find((a) => a.slug === p.featured) || null : null,
+  featuredApp: p.featured && !isAndroid() ? OTHER_APPS.find((a) => a.slug === p.featured) || null : null,
 }));
 const eventPeriodAt = (now) => EVENT_PERIODS.find((p) => now >= p.startMs && now < p.endMs) || SHRINE_DEFAULT;
 // このイベントを一旦無効化する(バナー・古精の出現とも止まる)。再開する時は true に戻す。
@@ -2767,7 +2770,7 @@ function ShrineNotifyRow({ on, denied, toggle, openSettings }) {
       {on && <div style={{ fontSize: 11.5, color: "var(--mist)", marginTop: 4 }}>次は{nextShrineNotice(Date.now()).when}に通知します。</div>}
       {!on && denied && (
         <div style={{ fontSize: 11.5, color: "var(--mist)", marginTop: 6, lineHeight: 1.7 }}>
-          iPhone の設定で、このアプリの通知が許可されていません。<br />
+          {isAndroid() ? "端末の" : "iPhone の"}設定で、このアプリの通知が許可されていません。<br />
           <button className="kw-btn ghost" style={{ padding: "4px 12px", fontSize: 12, marginTop: 4 }} onClick={openSettings}>設定を開く</button>
         </div>
       )}
@@ -2875,12 +2878,14 @@ function SettingsOverlay({ onClose, bgmVolume, seVolume, changeBgmVolume, change
           </div>
         )}
 
-        {/* ほかのアプリ */}
+        {/* ほかのアプリ(App Store にしか無いので、Android では出さない) */}
+        {!isAndroid() && (
         <div style={{ marginTop: 24, borderTop: "1px solid rgba(157,180,166,.1)", paddingTop: 16 }}>
           <div style={sectionLabel}>ほかのアプリ</div>
           <div style={{ fontSize: 11.5, color: "var(--mist)", marginBottom: 10, lineHeight: 1.6 }}>同じ開発者のゲームです。タップすると App Store が開きます。</div>
           {OTHER_APPS.map((a) => <OtherAppCard key={a.slug} app={a} from="settings" openURL={openURL} />)}
         </div>
+        )}
 
         {/* プライバシー */}
         <div style={{ marginTop: 24, borderTop: "1px solid rgba(157,180,166,.1)", paddingTop: 16 }}>
@@ -6356,10 +6361,12 @@ export default function KiriwatariNoMori() {
               onClick={writeReview}>
               ★ レビューする
             </button>
+            {!isAndroid() && (
             <button className="kw-btn ghost" style={{ fontSize: 12, padding: "6px 16px", opacity: .65 }}
               onClick={() => openURL(DEVELOPER_URL)}>
               他のアプリも見る
             </button>
+            )}
           </div>
         </div>
         {/* 章選択 — 背景が透けて見えるよう半透明 */}
