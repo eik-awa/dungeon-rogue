@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ゲームの背景色(iOS 版と同じ #0a120e) -->
+    <color name="kw_bg">#FF0A120E</color>
+</resources>
