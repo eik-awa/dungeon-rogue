@@ -1,5 +1,5 @@
 {
-  "originHash" : "45a0fb1a168f913df4ee8d7fe35dbb7285e21bc32b96988c99a224b2150d0518",
+  "originHash" : "e79496e05b8c78d657ef2a218b7bb3a51d755947a9b9a61de193848b264295ed",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -8,15 +8,6 @@
       "state" : {
         "revision" : "bbe8b69694d7873315fd3a4ad41efe043e1c07c5",
         "version" : "1.2024072200.0"
-      }
-    },
-    {
-      "identity" : "adsglobalpackage",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/bytedance/AdsGlobalPackage",
-      "state" : {
-        "revision" : "7ba0373119740bbf5c705491dce238e85811934c",
-        "version" : "8.5.0-release.6"
       }
     },
     {
@@ -137,15 +128,6 @@
       }
     },
     {
-      "identity" : "levelplay-pangle-adapter-swift-package",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/ironsource-mobile/LevelPlay-Pangle-Adapter-Swift-Package",
-      "state" : {
-        "branch" : "main",
-        "revision" : "69895ef10450cc993160215fe286e09454bbae1a"
-      }
-    },
-    {
       "identity" : "levelplay-swift-package",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ironsource-mobile/LevelPlay-Swift-Package",
@@ -161,6 +143,15 @@
       "state" : {
         "branch" : "main",
         "revision" : "3bd84f6e5445e7a1dc79ed95946d0f23710345b6"
+      }
+    },
+    {
+      "identity" : "levelplay-vungle-adapter-swift-package",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ironsource-mobile/LevelPlay-Vungle-Adapter-Swift-Package",
+      "state" : {
+        "branch" : "main",
+        "revision" : "046762a2d6d2dea084603a908131980ac2965a6b"
       }
     },
     {
@@ -206,6 +197,15 @@
       "state" : {
         "revision" : "0e6a0bb207582a954de5d076a20c28d9d5d0686f",
         "version" : "4.22.0"
+      }
+    },
+    {
+      "identity" : "vungleadssdk-swiftpackagemanager",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Vungle/VungleAdsSDK-SwiftPackageManager",
+      "state" : {
+        "revision" : "46320e4292866cc42a50786b4107f5eeb2e84039",
+        "version" : "7.8.1"
       }
     }
   ],
