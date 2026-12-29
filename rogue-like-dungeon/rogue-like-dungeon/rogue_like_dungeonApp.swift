@@ -75,6 +75,8 @@ struct rogue_like_dungeonApp: App {
                 // 初回起動直後は UI がまだ完全にアクティブでないことがあるため、
                 // わずかに待ってからダイアログを提示して確実に表示させる。
                 try? await Task.sleep(nanoseconds: 500_000_000)
+                // まだ答えていない人には、何のための許可かを先に1画面で伝える。
+                await TrackingIntro.shared.presentIfNeeded()
                 await ATTrackingManager.requestTrackingAuthorization()
                 // テスト端末の登録用(Unity Ads の管理画面には IDFA で登録する)。トラッキングを
                 // 許可していない端末では 00000000-… になる。print なので App Store の版では誰にも見えない。
