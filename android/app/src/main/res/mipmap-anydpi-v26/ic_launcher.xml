@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 前景の画像はビルドのときに iOS 版のアイコンから作る(app/build.gradle.kts の makeIcons) -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/kw_bg" />
+    <foreground android:drawable="@mipmap/ic_launcher_fg" />
+    <monochrome android:drawable="@drawable/ic_notification" />
+</adaptive-icon>

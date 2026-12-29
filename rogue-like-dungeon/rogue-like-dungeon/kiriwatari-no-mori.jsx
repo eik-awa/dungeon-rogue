@@ -25,6 +25,9 @@ import {
 // App Store 上の本アプリ(ダンジョンローグ)の数値 ID。レビュー投稿・他アプリ導線で使用。
 const APP_STORE_ID = "6788750579";
 const DEVELOPER_URL = "https://apps.apple.com/developer/eiki-ogawa/id1701253076";
+// Android 版で動いているか。Android のシェル(MainActivity)が window.kwPlatform = "android" を入れる。
+// iOS 版とテストは入れない。ほかのアプリは App Store にしか無いので、Android では紹介を出さない。
+const isAndroid = () => typeof window !== "undefined" && window.kwPlatform === "android";
 
 // 同じ開発者のほかのアプリ(設定の「ほかのアプリ」と記念イベントで紹介する)。
 // 紹介するのは深海戦航・ひとふで勇者・灰宮村の3本。説明は LP(appstore-landing-page/assets/apps.js)の紹介文をもとに短くしたもの。
@@ -1016,6 +1019,11 @@ const rewardAdUsesLeft = (meta) => {
   if (!ra || ra.date !== rewardAdTodayKey()) return REWARD_AD_DAILY_LIMIT;
   return Math.max(0, REWARD_AD_DAILY_LIMIT - ra.count);
 };
+// 回数が戻る時刻を、残り回数の横と使い切ったときに出す(「いつ戻るのか分からない」というレビューへの対応)。
+// 表示だけで、回数・報酬・日付の境目は変えない。
+const REWARD_AD_RESET_NOTE = `日本時間の0時に${REWARD_AD_DAILY_LIMIT}回に戻ります`;
+const rewardAdLeftText = (meta) => `本日あと${rewardAdUsesLeft(meta)}回(${REWARD_AD_RESET_NOTE})`;
+const REWARD_AD_USED_UP_TEXT = `本日の広告(1日${REWARD_AD_DAILY_LIMIT}回)は使い切りました。${REWARD_AD_RESET_NOTE}。`;
 const consumeRewardAdUse = (meta) => {
   const today = rewardAdTodayKey();
   const ra = meta?.rewardAd;
@@ -1101,7 +1109,7 @@ const EVENT_PERIODS = [
   // 表示用(JST の月.日)
   startLabel: p.start.slice(5).replace("-", "."),
   endLabel: p.last.slice(5).replace("-", "."),
-  featuredApp: p.featured ? OTHER_APPS.find((a) => a.slug === p.featured) || null : null,
+  featuredApp: p.featured && !isAndroid() ? OTHER_APPS.find((a) => a.slug === p.featured) || null : null,
 }));
 const eventPeriodAt = (now) => EVENT_PERIODS.find((p) => now >= p.startMs && now < p.endMs) || SHRINE_DEFAULT;
 // このイベントを一旦無効化する(バナー・古精の出現とも止まる)。再開する時は true に戻す。
@@ -1823,10 +1831,19 @@ html, body { color: var(--paper); font-family: var(--font-body); }
   padding: 18px 4px; margin: 10px 0 0; }
 
 /* --- タイトル --- */
+/* 縦の中央寄せは justify-content: center ではなく、最初と最後の子の margin: auto で行う。
+   center だと、中身が画面より高い端末(iPhone SE など)で上側があふれ、スクロールしても届かなくなる。
+   auto の余白は、あふれるときは 0 になるので、上から並んでスクロールで全部見られる */
 .kw-title { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 18px; text-align: center;
-  padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
+  align-items: center; justify-content: flex-start; gap: 18px; text-align: center;
+  /* 上は右上の固定ボタン(設定・閉じる。下端が 約48px + 安全域)に一行目が重ならないだけ空ける */
+  padding: calc(60px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
   overflow-y: auto; }
+/* はじめの武器: iPhone では 2×2、幅のある iPad では 4つ横一列(3つ+1つに割れないように) */
+.kw-starter { display: grid; grid-template-columns: repeat(2, 110px); gap: 6px; justify-content: center; }
+@media (min-width: 520px) { .kw-starter { grid-template-columns: repeat(4, 110px); } }
+.kw-title > :first-child { margin-top: auto; }
+.kw-title > :last-child { margin-bottom: auto; }
 .kw-title h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(40px, 8vw, 74px);
   letter-spacing: .3em; text-indent: .3em; line-height: 1.25;
   text-shadow: 0 0 40px rgba(232,180,74,.25); }
@@ -2767,7 +2784,7 @@ function ShrineNotifyRow({ on, denied, toggle, openSettings }) {
       {on && <div style={{ fontSize: 11.5, color: "var(--mist)", marginTop: 4 }}>次は{nextShrineNotice(Date.now()).when}に通知します。</div>}
       {!on && denied && (
         <div style={{ fontSize: 11.5, color: "var(--mist)", marginTop: 6, lineHeight: 1.7 }}>
-          iPhone の設定で、このアプリの通知が許可されていません。<br />
+          {isAndroid() ? "端末の" : "iPhone の"}設定で、このアプリの通知が許可されていません。<br />
           <button className="kw-btn ghost" style={{ padding: "4px 12px", fontSize: 12, marginTop: 4 }} onClick={openSettings}>設定を開く</button>
         </div>
       )}
@@ -2777,7 +2794,7 @@ function ShrineNotifyRow({ on, denied, toggle, openSettings }) {
 
 function SettingsOverlay({ onClose, bgmVolume, seVolume, changeBgmVolume, changeSeVolume,
                            sleepDisabled, toggleSleep, openURL, manageConsent, consentApplicable, cssClass,
-                           meta, toggleMetaFlag, debugDevice, debugReview, debugResetReview, eventPreview, previewEvent }) {
+                           meta, toggleMetaFlag, debugDevice, debugAdsOff, toggleDebugAdsOff, debugReview, debugResetReview, eventPreview, previewEvent }) {
   const rowStyle = { display: "flex", justifyContent: "space-between", alignItems: "center",
                      padding: "8px 0", fontSize: 13, color: "var(--mist)", borderBottom: "1px solid rgba(157,180,166,.08)" };
   const sectionLabel = { fontSize: 11.5, letterSpacing: ".3em", color: "var(--mist)", marginBottom: 10, marginTop: 4 };
@@ -2875,12 +2892,14 @@ function SettingsOverlay({ onClose, bgmVolume, seVolume, changeBgmVolume, change
           </div>
         )}
 
-        {/* ほかのアプリ */}
+        {/* ほかのアプリ(App Store にしか無いので、Android では出さない) */}
+        {!isAndroid() && (
         <div style={{ marginTop: 24, borderTop: "1px solid rgba(157,180,166,.1)", paddingTop: 16 }}>
           <div style={sectionLabel}>ほかのアプリ</div>
           <div style={{ fontSize: 11.5, color: "var(--mist)", marginBottom: 10, lineHeight: 1.6 }}>同じ開発者のゲームです。タップすると App Store が開きます。</div>
           {OTHER_APPS.map((a) => <OtherAppCard key={a.slug} app={a} from="settings" openURL={openURL} />)}
         </div>
+        )}
 
         {/* プライバシー */}
         <div style={{ marginTop: 24, borderTop: "1px solid rgba(157,180,166,.1)", paddingTop: 16 }}>
@@ -2911,6 +2930,25 @@ function SettingsOverlay({ onClose, bgmVolume, seVolume, changeBgmVolume, change
             </div>
           )}
         </div>
+
+        {/* テスト端末(デバッグ端末だけに出す): 広告を一切出さない */}
+        {debugDevice && toggleDebugAdsOff && (
+          <div style={{ marginTop: 24, borderTop: "1px solid rgba(157,180,166,.1)", paddingTop: 16 }}>
+            <div style={sectionLabel}>テスト端末</div>
+            <div style={rowStyle}>
+              <span style={{ letterSpacing: ".05em", lineHeight: 1.6 }}>
+                広告を出さない
+                <br />
+                <span style={{ fontSize: 11, color: "var(--mist)" }}>(リワード広告は見ずに報酬を受け取る)</span>
+              </span>
+              <button className={`kw-btn ${debugAdsOff ? "primary" : "ghost"}`}
+                style={{ padding: "4px 14px", fontSize: 12, minWidth: 44, flexShrink: 0 }}
+                onClick={toggleDebugAdsOff}>
+                {debugAdsOff ? "ON" : "OFF"}
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* 確認用の画面(デバッグ端末だけに出す「デバッグ」の欄: レビュー依頼・祠の確認)。確認が済んだのでコメントアウト中。
             使うときは、この下のコメントを外す。
@@ -3750,6 +3788,8 @@ export default function KiriwatariNoMori() {
   // デバッグ端末(debug-config.js に登録した端末)なら true。ネイティブが appReady のあとに知らせる。
   // 設定に「デバッグ」の節(レビュー依頼の画面を出す・記録を消す)を出すのに使う。
   const [debugDevice, setDebugDevice] = useState(false);
+  // デバッグ端末の「広告を出さない」(値はネイティブが持つ。appReady のあとに知らせてくる)
+  const [debugAdsOff, setDebugAdsOff] = useState(false);
   // デバッグ: イベントの確認中なら、その時刻(ms)。null ならいつもの時刻
   const [eventPreview, setEventPreview] = useState(null);
   // 確認中だと分かるように、画面の左上に日付を出す
@@ -3781,12 +3821,13 @@ export default function KiriwatariNoMori() {
   useEffect(() => {
     window.__setConsentApplicable__ = (value) => setConsentApplicable(!!value);
     window.__setDebugDevice__ = (value) => setDebugDevice(!!value);
+    window.__setDebugAdsOff__ = (value) => setDebugAdsOff(!!value);
     try { window.webkit?.messageHandlers?.appReady?.postMessage({}); } catch {}
     try {
       const sl = localStorage.getItem("kw-sleep") !== "0";
       window.webkit?.messageHandlers?.settings?.postMessage({ sleep: sl });
     } catch {}
-    return () => { delete window.__setConsentApplicable__; delete window.__setDebugDevice__; };
+    return () => { delete window.__setConsentApplicable__; delete window.__setDebugDevice__; delete window.__setDebugAdsOff__; };
   }, []);
 
   // 自己ベスト等を Firebase のユーザープロパティへ同期する(起動時・死亡時・章クリア時に発火)
@@ -4011,6 +4052,13 @@ export default function KiriwatariNoMori() {
     setSleepDisabled(next);
     try { localStorage.setItem("kw-sleep", next ? "1" : "0"); } catch {}
     try { window.webkit?.messageHandlers?.settings?.postMessage({ sleep: next }); } catch {}
+  }
+
+  // デバッグ端末の「広告を出さない」を切り替える。保存はネイティブ側(UserDefaults)で、meta には入れない
+  function toggleDebugAdsOff() {
+    const next = !debugAdsOff;
+    setDebugAdsOff(next);
+    try { window.webkit?.messageHandlers?.settings?.postMessage({ debugAdsOff: next }); } catch {}
   }
 
   /* ---------- 次の祠が開いたら知らせる(ローカル通知。ShrineNotifier.swift) ---------- */
@@ -5340,6 +5388,8 @@ export default function KiriwatariNoMori() {
   // 死亡確定処理(復活オファーを断った/広告に失敗した場合もここを通る)
   function finalizeDeath(stFainted) {
     bumpSeq(); // 進行中の非同期シーケンスを無効化(S2-2)
+    // 倒れた画面の「最深を更新!」用。更新の前の最深と比べる(表示だけ。保存しない)
+    const prevBest = metaRef.current.bestFloor || 1;
     const m2 = updateMeta((m) => ({ ...m, deaths: m.deaths + 1, bestFloor: Math.max(m.bestFloor, stFainted.floor) }));
     // 進行度をFirebaseに記録(死亡=到達フロア)
     // 死因として、死亡時に残っていた先頭の敵を記録する(とどめを刺した敵とは限らない)
@@ -5359,7 +5409,7 @@ export default function KiriwatariNoMori() {
     saveDeadRun(stFainted.floor, stFainted.weapons, stFainted.armor, stFainted.inv, stFainted.orbBagBonus || 0, stFainted.orbSlotBonus || 0);
     setSavedRun(null);
     const effSlots = m2.slots + (stFainted.orbSlotBonus || 0);
-    const dead = { ...stFainted, phase: "dead", pick: recommendPick(stFainted, effSlots), effSlots, rebirthStage: Math.min(m2.checkpoint || 1, 10) - 1 };
+    const dead = { ...stFainted, phase: "dead", pick: recommendPick(stFainted, effSlots), effSlots, rebirthStage: Math.min(m2.checkpoint || 1, 10) - 1, deathNewBest: stFainted.floor > prevBest };
     setG(dead);
     gRef.current = dead; // 同一ティック内のもう1回の「あきらめる」が、案内の画面のままと見ないように
   }
@@ -6250,14 +6300,14 @@ export default function KiriwatariNoMori() {
           {!meta.everHadWeapon && (
             <div style={{ width: "100%", maxWidth: 480, marginTop: 6 }}>
               <div style={{ fontSize: 12, color: "var(--mist)", letterSpacing: ".3em", marginBottom: 8, textAlign: "center" }}>はじめの武器を選ぶ</div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, justifyContent: "center" }}>
+              <div className="kw-starter">
                 {["dagger", "axe", "bow", "staff"].map((type) => {
                   const t = WEAPON_TYPES[type];
                   const sel = startWeapon === type;
                   return (
                     <button key={type}
                       className={`kw-panel kw-wcard ${sel ? "selected" : ""}`}
-                      style={{ width: 110, padding: "8px 10px", flex: "0 0 auto" }}
+                      style={{ width: 110, height: "auto", minHeight: 58, padding: "8px 10px", flex: "0 0 auto" }}
                       onClick={() => setStartWeapon(type)}>
                       <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                         <AssetIcon assetId={t.asset} size={16} color={sel ? "var(--hotaru)" : "var(--mist)"} />
@@ -6378,10 +6428,12 @@ export default function KiriwatariNoMori() {
               onClick={writeReview}>
               ★ レビューする
             </button>
+            {!isAndroid() && (
             <button className="kw-btn ghost" style={{ fontSize: 12, padding: "6px 16px", opacity: .65 }}
               onClick={() => openURL(DEVELOPER_URL)}>
               他のアプリも見る
             </button>
+            )}
           </div>
         </div>
         {/* 章選択 — 背景が透けて見えるよう半透明 */}
@@ -6773,7 +6825,7 @@ export default function KiriwatariNoMori() {
             openURL={openURL}
             manageConsent={manageConsent} consentApplicable={consentApplicable}
             meta={meta} toggleMetaFlag={toggleMetaFlag}
-            debugDevice={debugDevice} debugReview={writeReview} debugResetReview={debugResetReview}
+            debugDevice={debugDevice} debugAdsOff={debugAdsOff} toggleDebugAdsOff={toggleDebugAdsOff} debugReview={writeReview} debugResetReview={debugResetReview}
             eventPreview={eventPreview} previewEvent={previewEvent}
             cssClass=""
           />
@@ -6886,7 +6938,7 @@ export default function KiriwatariNoMori() {
                 朝・昼・夜に1回ずつ挑戦できます。<br />
                 金枝の古精を捕まえると宝樹の雫が1つもらえ、<br />
                 精の結晶か継承枠に変えられます。
-                {rewardAdUsesLeft(meta) > 0 && <><br />広告を見ると、雫が2つになります。</>}
+                {rewardAdUsesLeft(meta) > 0 ? <><br />広告を見ると、雫が2つになります。</> : <><br /><span data-ad-used-up style={{ fontSize: 12, color: "var(--paper-dim)" }}>{REWARD_AD_USED_UP_TEXT}</span></>}
               </div>
               {/* 今日の時間表 */}
               <div className="kw-shrine-table" style={{ marginTop: 14, textAlign: "left", border: "1px solid rgba(157,180,166,.18)", borderRadius: 8, overflow: "hidden" }}>
@@ -6909,7 +6961,7 @@ export default function KiriwatariNoMori() {
                   );
                 })}
               </div>
-              <div style={{ fontSize: 11, color: "var(--paper-dim)", marginTop: 6 }}>時刻は日本時間。5:00 で日付が変わります。<br />報酬2倍の広告は、ほかの広告と合わせて1日5回までです。</div>
+              <div style={{ fontSize: 11, color: "var(--paper-dim)", marginTop: 6 }}>時刻は日本時間。5:00 で日付が変わります。<br />報酬2倍の広告は、ほかの広告と合わせて1日{REWARD_AD_DAILY_LIMIT}回までです({REWARD_AD_RESET_NOTE})。</div>
               {est.period.featuredApp && (
                 <div style={{ marginTop: 14, textAlign: "left" }}>
                   <div style={{ fontSize: 11.5, color: "var(--mist)", marginBottom: 6, textAlign: "center" }}>{est.period.featuredNote}</div>
@@ -6994,6 +7046,12 @@ export default function KiriwatariNoMori() {
                   onClick={() => requestRewardAd("eventDew")}>
                   {adPending ? "広告を読み込み中…（15秒ほどかかります）" : `広告を見て報酬を2倍にする（本日あと${rewardAdUsesLeft(meta)}回）`}
                 </button>
+              )}
+              {canAd && !adPending && (
+                <div style={{ textAlign: "center", fontSize: 11.5, color: "var(--paper-dim)", marginTop: 4 }}>{REWARD_AD_RESET_NOTE}</div>
+              )}
+              {!ev.adClaimed && !ev.reward2x && rewardAdUsesLeft(meta) <= 0 && (
+                <div data-ad-used-up style={{ textAlign: "center", fontSize: 12, color: "var(--paper-dim)", marginBottom: 12, lineHeight: 1.75 }}>{REWARD_AD_USED_UP_TEXT}</div>
               )}
               {!ev.adClaimed && !ev.reward2x && rewardAdFailNote({ marginTop: 8 })}
               {canAd && (
@@ -7203,6 +7261,9 @@ export default function KiriwatariNoMori() {
                       <WeaponPressNote drops={g.drops} />
                     </div>}
                 {dewRetry}
+                {g.drops.some((d) => d.itemId === "dew") && !g.dewAdClaimed && rewardAdUsesLeft(meta) <= 0 && (
+                  <div data-ad-used-up style={{ fontSize: 12, color: "var(--paper-dim)", marginTop: 10, lineHeight: 1.75 }}>{REWARD_AD_USED_UP_TEXT}</div>
+                )}
                 {bagOverNow > 0 && <div className="kw-notice" style={{ marginTop: 12 }}>{bagOverText(bagOverNow)}</div>}
                 <div className="kw-actions sticky" style={{ justifyContent: "center" }}>
                   <button className="kw-btn ghost" disabled={!!g.rewardAdPending || bagOverNow > 0} onClick={tryProceed}>先へ進む →</button>
@@ -7252,6 +7313,9 @@ export default function KiriwatariNoMori() {
                 )}
                 {g.full && g.inv.length >= invCap && <div className="kw-notice">袋がいっぱいで拾えませんでした。「袋」から不要な物を捨てるか、置いて進みましょう。</div>}
                 {dewRetry}
+                {g.drops.some((d) => d.itemId === "dew") && !g.dewAdClaimed && rewardAdUsesLeft(meta) <= 0 && (
+                  <div data-ad-used-up style={{ fontSize: 12, color: "var(--paper-dim)", marginTop: 10, lineHeight: 1.75 }}>{REWARD_AD_USED_UP_TEXT}</div>
+                )}
                 {bagOverNow > 0 && <div className="kw-notice" style={{ marginTop: 12 }}>{bagOverText(bagOverNow)}</div>}
                 <div className="kw-actions sticky" style={{ justifyContent: "center" }}>
                   {g.drops.length > 0 && <button className="kw-btn ghost" onClick={takeAllDrops}>全部拾う</button>}
@@ -7721,7 +7785,7 @@ export default function KiriwatariNoMori() {
                   disabled={!!g.rewardAdPending} onClick={() => requestRewardAd("rushCrystal")}>
                   {g.rewardAdPending === "rushCrystal" ? "広告を読み込み中…" : `動画を見て、結晶を2倍にする(+${Math.max(1, Math.ceil(g.rushResult.crystals * RUSH.adCrystalPct))}個)`}
                 </button>
-                <div style={{ fontSize: 11.5, color: "var(--paper-dim)", marginTop: 4 }}>本日あと{rewardAdUsesLeft(meta)}回</div>
+                <div style={{ fontSize: 11.5, color: "var(--paper-dim)", marginTop: 4 }}>{rewardAdLeftText(meta)}</div>
                 {rewardAdFailNote({ marginTop: 6 })}
               </div>
             )}
@@ -7746,7 +7810,7 @@ export default function KiriwatariNoMori() {
                 <>広告を見ると、HP満タンでこの場に踏みとどまれる。<br />
                   この転生で<b style={{ color: "var(--hotaru)" }}>1度だけ</b>使えます。</>
               )}<br />
-              <span style={{ fontSize: 12, color: "var(--paper-dim)" }}>本日あと{rewardAdUsesLeft(meta)}回</span>
+              <span style={{ fontSize: 12, color: "var(--paper-dim)" }}>{rewardAdLeftText(meta)}</span>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 16 }}>
               <button className="kw-btn primary" style={{ fontSize: 13 }}
@@ -7769,6 +7833,11 @@ export default function KiriwatariNoMori() {
         <div className="kw-overlay">
           <div className="kw-panel kw-sheet">
             <h2 style={{ color: "var(--danger)" }}>旅人は倒れた</h2>
+            {/* 今回たどり着いた層と、これまでの最深。最深を越えたら「最深を更新!」(表示だけ。報酬なし) */}
+            <div className="kw-death-depth" style={{ textAlign: "center", fontSize: 13, color: "var(--mist)", margin: "2px 0 8px" }}>
+              今回 <b style={{ color: "var(--paper)" }}>{floorLabel(g.floor)}</b> ／ 最深 {floorLabel(meta.bestFloor)}
+              {g.deathNewBest && <span className="kw-death-newbest" style={{ marginLeft: 8, color: "var(--hotaru)", fontWeight: 700 }}>最深を更新!</span>}
+            </div>
             <div className="kw-sub">
               しかし魂は森を巡り、また灯りの下へ還る。<br />
               <b style={{ color: "var(--hotaru)" }}>継承枠 {g.effSlots ?? meta.slots} つ</b>まで、次の生へ持ち越す品を選べます。ロック中のアイテムは優先して選ばれますが、枠を超えた分は、ほかのアイテムと同じく持ち越せません。{(g.effSlots ?? meta.slots) > meta.slots ? <span style={{ color: "var(--hotaru)", fontSize: 11.5 }}>（宝珠+{(g.effSlots ?? meta.slots) - meta.slots}）</span> : ""}<br />
@@ -8031,7 +8100,7 @@ export default function KiriwatariNoMori() {
             <h3 style={{ color: "var(--hotaru)", letterSpacing: ".2em", margin: "8px 0 4px", fontSize: 16 }}>宝 樹 の 雫</h3>
             <div style={{ fontSize: 13, color: "var(--mist)", lineHeight: 1.9, marginBottom: 16 }}>
               広告を視聴すると、<br />雫をもう1個もらえます。<br />
-              <span style={{ fontSize: 12, color: "var(--paper-dim)" }}>本日あと{rewardAdUsesLeft(meta)}回</span>
+              <span style={{ fontSize: 12, color: "var(--paper-dim)" }}>{rewardAdLeftText(meta)}</span>
             </div>
             <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
               {/* 押してもこの画面は閉じない: 読み込み中の表示を出し続け、結果(成功/失敗)が届いてから閉じる */}
@@ -8114,7 +8183,7 @@ export default function KiriwatariNoMori() {
           openURL={openURL}
           manageConsent={manageConsent} consentApplicable={consentApplicable}
           meta={meta} toggleMetaFlag={toggleMetaFlag}
-            debugDevice={debugDevice} debugReview={writeReview} debugResetReview={debugResetReview}
+            debugDevice={debugDevice} debugAdsOff={debugAdsOff} toggleDebugAdsOff={toggleDebugAdsOff} debugReview={writeReview} debugResetReview={debugResetReview}
             eventPreview={eventPreview} previewEvent={previewEvent}
           cssClass="top"
         />
