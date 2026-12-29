@@ -267,6 +267,12 @@ final class RewardedAdController: NSObject {
     func show(onShowStart: (() -> Void)? = nil, completion: @escaping (RewardAdResult) -> Void) {
         if DebugDeviceConfig.isDebugDevice {
             onShowStart?()
+            if DebugAdsSetting.shared.adsOff {
+                // デバッグ端末の「広告を出さない」: 何も表示せず、視聴完了として報酬を渡す。
+                // JS の呼び出しの中で結果を返さないよう、次の周回で返す。
+                DispatchQueue.main.async { completion(.rewarded) }
+                return
+            }
             showDebugTestAd(completion: completion)
             return
         }
