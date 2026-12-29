@@ -25,6 +25,9 @@ import {
 // App Store 上の本アプリ(ダンジョンローグ)の数値 ID。レビュー投稿・他アプリ導線で使用。
 const APP_STORE_ID = "6788750579";
 const DEVELOPER_URL = "https://apps.apple.com/developer/eiki-ogawa/id1701253076";
+// Android 版で動いているか。Android のシェル(MainActivity)が window.kwPlatform = "android" を入れる。
+// iOS 版とテストは入れない。ほかのアプリは App Store にしか無いので、Android では紹介を出さない。
+const isAndroid = () => typeof window !== "undefined" && window.kwPlatform === "android";
 
 // 同じ開発者のほかのアプリ(設定の「ほかのアプリ」と記念イベントで紹介する)。
 // 紹介するのは深海戦航・ひとふで勇者・灰宮村の3本。説明は LP(appstore-landing-page/assets/apps.js)の紹介文をもとに短くしたもの。
@@ -987,6 +990,8 @@ const DEFAULT_META = { slots: 1, deaths: 0, bestFloor: 1, clears: 0, rushBest: 0
   protectHeals: false, protectRareItems: true,
   // 先へ進むとき「拾い忘れがあります」の確認を出すか。既定 ON。OFF だと未回収の戦利品は確認なしで置いていく。
   confirmLeaveDrops: true,
+  // 次の祠が開いたら通知で知らせるか(祠の画面で自分で入にする)。
+  shrineNotify: false,
   // 自動のレビュー依頼を出した場面(章の番号。10 = 全章踏破)。同じ場面で二度は頼まない。
   // 1・2・3章のボスを初めて倒したときと、初めて全章を踏破したときに頼む(iOS 側でも年3回までに抑えられる)。
   reviewAskedStages: [],
@@ -1059,6 +1064,19 @@ const shrineSlotAt = (t) => {
 };
 const slotHourLabel = (h) => `${h >= 24 ? "翌" : ""}${h % 24}:00`;
 const slotRangeLabel = (x) => `${slotHourLabel(x.from)}〜${slotHourLabel(x.to)}`;
+// 「次の祠が開いたら知らせる」の時刻(ms)と文面。朝は5時に開くが、早朝に鳴らないよう8時に知らせる。
+const SHRINE_NOTIFY_MORNING_H = 8;
+function nextShrineNotice(t) {
+  const { slot, next } = shrineSlotAt(t);
+  const head = SHRINE_DAY_START_H * 3600_000 - EVENT_JST_OFFSET; // JST 朝5時 = 祠の1日の始まり
+  const dayStart = Math.floor((t - head) / 86400_000) * 86400_000 + head;
+  const late = next.id === "morning" ? SHRINE_NOTIFY_MORNING_H - next.from : 0;
+  return {
+    at: dayStart + (slot.to - SHRINE_DAY_START_H + late) * 3600_000,
+    when: `${next.label}の${slotHourLabel(next.from + late)}`,
+    text: `${next.label}の祠が開いています。${slotHourLabel(next.to)}まで挑戦できます。`,
+  };
+}
 // 今日(朝5時に始まる1日)の時間表。過ぎた時間帯 / いまの時間帯 / これからの時間帯
 function shrineTimetable(est) {
   const cur = SHRINE_SLOTS.indexOf(est.slot);
@@ -1086,7 +1104,7 @@ const EVENT_PERIODS = [
   // 表示用(JST の月.日)
   startLabel: p.start.slice(5).replace("-", "."),
   endLabel: p.last.slice(5).replace("-", "."),
-  featuredApp: p.featured ? OTHER_APPS.find((a) => a.slug === p.featured) || null : null,
+  featuredApp: p.featured && !isAndroid() ? OTHER_APPS.find((a) => a.slug === p.featured) || null : null,
 }));
 const eventPeriodAt = (now) => EVENT_PERIODS.find((p) => now >= p.startMs && now < p.endMs) || SHRINE_DEFAULT;
 // このイベントを一旦無効化する(バナー・古精の出現とも止まる)。再開する時は true に戻す。
@@ -2747,6 +2765,28 @@ function OtherAppCard({ app, from, openURL }) {
   );
 }
 
+// 祠の画面の「次の祠が開いたら知らせる」。denied は iOS の設定で通知が許可されていないとき。
+function ShrineNotifyRow({ on, denied, toggle, openSettings }) {
+  return (
+    <div className="kw-shrine-notify" style={{ marginTop: 14, padding: "10px 12px", border: "1px solid rgba(157,180,166,.18)", borderRadius: 8, textAlign: "left" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+        <span style={{ fontSize: 13, color: "var(--paper)" }}>次の祠が開いたら知らせる</span>
+        <button className={`kw-btn ${on ? "primary" : "ghost"}`} aria-pressed={on}
+          style={{ padding: "4px 14px", fontSize: 12, minWidth: 44, flexShrink: 0 }} onClick={toggle}>
+          {on ? "ON" : "OFF"}
+        </button>
+      </div>
+      {on && <div style={{ fontSize: 11.5, color: "var(--mist)", marginTop: 4 }}>次は{nextShrineNotice(Date.now()).when}に通知します。</div>}
+      {!on && denied && (
+        <div style={{ fontSize: 11.5, color: "var(--mist)", marginTop: 6, lineHeight: 1.7 }}>
+          {isAndroid() ? "端末の" : "iPhone の"}設定で、このアプリの通知が許可されていません。<br />
+          <button className="kw-btn ghost" style={{ padding: "4px 12px", fontSize: 12, marginTop: 4 }} onClick={openSettings}>設定を開く</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function SettingsOverlay({ onClose, bgmVolume, seVolume, changeBgmVolume, changeSeVolume,
                            sleepDisabled, toggleSleep, openURL, manageConsent, consentApplicable, cssClass,
                            meta, toggleMetaFlag, debugDevice, debugAdsOff, toggleDebugAdsOff, debugReview, debugResetReview, eventPreview, previewEvent }) {
@@ -2847,12 +2887,14 @@ function SettingsOverlay({ onClose, bgmVolume, seVolume, changeBgmVolume, change
           </div>
         )}
 
-        {/* ほかのアプリ */}
+        {/* ほかのアプリ(App Store にしか無いので、Android では出さない) */}
+        {!isAndroid() && (
         <div style={{ marginTop: 24, borderTop: "1px solid rgba(157,180,166,.1)", paddingTop: 16 }}>
           <div style={sectionLabel}>ほかのアプリ</div>
           <div style={{ fontSize: 11.5, color: "var(--mist)", marginBottom: 10, lineHeight: 1.6 }}>同じ開発者のゲームです。タップすると App Store が開きます。</div>
           {OTHER_APPS.map((a) => <OtherAppCard key={a.slug} app={a} from="settings" openURL={openURL} />)}
         </div>
+        )}
 
         {/* プライバシー */}
         <div style={{ marginTop: 24, borderTop: "1px solid rgba(157,180,166,.1)", paddingTop: 16 }}>
@@ -3342,6 +3384,39 @@ function RushBuffsOverlay({ rush, onClose }) {
   );
 }
 
+/* 章を選ぶ画面に出す「この章で見つけた弱点」。その章に出る敵とボスについて、図鑑に記録済みの弱点
+   (meta.discovered の w)だけを数え、多い順に最大 max 個返す。まだ見つけていない弱点は出さない
+   (弱点を探す楽しみを残すため)。同数は斬・打・突・魔・音の順。表示だけで、数値には影響しない。 */
+const WEAK_TYPE_ORDER = ["斬", "打", "突", "魔", "音"];
+function foundWeakTypesOf(stageIdx, discovered, max = 2) {
+  const st = STAGES[stageIdx];
+  if (!st) return [];
+  const ids = [...new Set([...(st.enemies || []), ...(st.boss?.id ? [st.boss.id] : [])])];
+  const count = {};
+  for (const id of ids) {
+    const w = (discovered || {})[id]?.w;
+    if (!Array.isArray(w)) continue;
+    for (const t of new Set(w)) if (WEAK_TYPE_ORDER.includes(t)) count[t] = (count[t] || 0) + 1;
+  }
+  return Object.keys(count)
+    .sort((a, b) => count[b] - count[a] || WEAK_TYPE_ORDER.indexOf(a) - WEAK_TYPE_ORDER.indexOf(b))
+    .slice(0, max);
+}
+
+/* 図鑑の章の画面に出す「この章で手に入るもの」(レビューの要望)。表示だけで、ドロップの確率や中身は変えない。
+   - 道中の道具は、その章の真ん中の階(章の5層目)での出やすい順(consumableTableFor と同じ表を読むだけ)。
+   - 章の主は倒すたびに伝説の武器とエピックの防具を1つずつ落とす(rollDrops の e.boss と同じ)。
+   - 苔の心臓は章ごとに1度だけ。meta.mossHeartStages にその章があれば、もう落とさない。 */
+function chapterLootOf(stageIdx, mossHeartStages) {
+  const table = consumableTableFor(stageIdx * 10 + 5).filter(([, w]) => w > 0);
+  const items = table
+    .map(([id, w], i) => ({ id, w, i }))
+    .sort((a, b) => b.w - a.w || a.i - b.i)
+    .map(({ id }) => id);
+  const heartLeft = !(Array.isArray(mossHeartStages) ? mossHeartStages : []).includes(stageIdx);
+  return { items, heartLeft };
+}
+
 function BestiaryOverlay({ meta, onClose }) {
   const [chIdx, setChIdx] = useState(null); // null = 章選択, number = 敵グリッド
   const [selected, setSelected] = useState(null); // { bookId, isBoss }
@@ -3400,6 +3475,30 @@ function BestiaryOverlay({ meta, onClose }) {
         </div>
         <div className="kw-bestiary-cell-label" style={{ color: isBoss && isSeen ? "var(--hotaru)" : undefined }}>
           {isSeen ? b.name : "???"}
+        </div>
+      </div>
+    );
+  }
+
+  // この章で手に入るもの(表示だけ)
+  function ChapterLoot() {
+    const { items, heartLeft } = chapterLootOf(chIdx, meta?.mossHeartStages);
+    const rowLabel = { fontSize: 11, color: "var(--hotaru)", letterSpacing: ".1em", marginBottom: 3 };
+    const rowText = { fontSize: 12, color: "var(--paper)", lineHeight: 1.7 };
+    return (
+      <div data-ch-loot={chIdx + 1} style={{ marginTop: 6, paddingBottom: 4 }}>
+        <div className="kw-bestiary-boss-sep"><Hash />この章で手に入るもの</div>
+        <div style={{ padding: "8px 10px", border: "1px solid rgba(157,180,166,.18)", borderRadius: 8, background: "rgba(157,180,166,.04)" }}>
+          <div style={rowLabel}>道中の敵</div>
+          <div style={rowText}>武器・防具・道具(武器と防具は全種類。深い章ほど強い)</div>
+          <div data-loot-items style={{ fontSize: 11, color: "var(--mist)", lineHeight: 1.7, marginBottom: 8 }}>
+            道具の出やすい順: {items.map((id) => CONSUMABLES[id].label).join(" › ")}
+          </div>
+          <div style={rowLabel}>章の主</div>
+          <div style={rowText}>伝説の武器・エピックの防具(倒すたびに1つずつ)</div>
+          <div data-loot-heart={heartLeft ? "left" : "done"} style={{ fontSize: 11, lineHeight: 1.7, color: heartLeft ? "#8fd39a" : "var(--mist)" }}>
+            苔の心臓: {heartLeft ? "この章の主がまだ1つ落とします" : "この章ではもう落としません"}
+          </div>
         </div>
       </div>
     );
@@ -3499,6 +3598,7 @@ function BestiaryOverlay({ meta, onClose }) {
                 <EntryCell isBoss={true} />
               </div>
             </div>
+            <ChapterLoot />
           </div>
         )}
       </div>
@@ -3955,6 +4055,39 @@ export default function KiriwatariNoMori() {
     setDebugAdsOff(next);
     try { window.webkit?.messageHandlers?.settings?.postMessage({ debugAdsOff: next }); } catch {}
   }
+
+  /* ---------- 次の祠が開いたら知らせる(ローカル通知。ShrineNotifier.swift) ---------- */
+  // 通知の仕組みが無い環境(ブラウザなど)では、行そのものを出さない。
+  const canShrineNotify = !!window.webkit?.messageHandlers?.shrineNotify;
+  const [shrineNotifyDenied, setShrineNotifyDenied] = useState(false);
+  const postShrineNotify = (action) => {
+    const { at, text } = nextShrineNotice(Date.now());
+    try { window.webkit?.messageHandlers?.shrineNotify?.postMessage({ action, at, text }); } catch (_) {}
+  };
+  // 入にしている人だけ、次に開く時刻で予約し直す(予約は常に1件)。
+  const syncShrineNotify = () => { if (metaRef.current?.shrineNotify) postShrineNotify("sync"); };
+  function toggleShrineNotify() {
+    if (!metaRef.current) return;
+    if (metaRef.current.shrineNotify) {
+      updateMeta({ shrineNotify: false });
+      postShrineNotify("off");
+    } else postShrineNotify("on"); // 許可の返事(__onShrineNotify__)が来てから入にする
+  }
+  useEffect(() => {
+    window.__onShrineNotify__ = (state) => {
+      const on = state === "on";
+      setShrineNotifyDenied(!on);
+      if (metaRef.current && !!metaRef.current.shrineNotify !== on) updateMeta({ shrineNotify: on });
+    };
+    const onHide = () => { if (document.hidden) syncShrineNotify(); };
+    document.addEventListener("visibilitychange", onHide);
+    return () => { delete window.__onShrineNotify__; document.removeEventListener("visibilitychange", onHide); };
+  }, []);
+  useEffect(() => { if (meta) syncShrineNotify(); }, [!!meta]); // 起動時(セーブを読み終えたとき)
+  const shrineNotifyRow = canShrineNotify ? (
+    <ShrineNotifyRow on={!!meta?.shrineNotify} denied={shrineNotifyDenied}
+      toggle={toggleShrineNotify} openSettings={() => postShrineNotify("settings")} />
+  ) : null;
 
   // meta の真偽フラグ(アイテム保護設定など)を切り替えて永続化する
   async function toggleMetaFlag(key) {
@@ -5244,6 +5377,8 @@ export default function KiriwatariNoMori() {
   // 死亡確定処理(復活オファーを断った/広告に失敗した場合もここを通る)
   function finalizeDeath(stFainted) {
     bumpSeq(); // 進行中の非同期シーケンスを無効化(S2-2)
+    // 倒れた画面の「最深を更新!」用。更新の前の最深と比べる(表示だけ。保存しない)
+    const prevBest = metaRef.current.bestFloor || 1;
     const m2 = updateMeta((m) => ({ ...m, deaths: m.deaths + 1, bestFloor: Math.max(m.bestFloor, stFainted.floor) }));
     // 進行度をFirebaseに記録(死亡=到達フロア)
     // 死因として、死亡時に残っていた先頭の敵を記録する(とどめを刺した敵とは限らない)
@@ -5263,7 +5398,7 @@ export default function KiriwatariNoMori() {
     saveDeadRun(stFainted.floor, stFainted.weapons, stFainted.armor, stFainted.inv, stFainted.orbBagBonus || 0, stFainted.orbSlotBonus || 0);
     setSavedRun(null);
     const effSlots = m2.slots + (stFainted.orbSlotBonus || 0);
-    setG({ ...stFainted, phase: "dead", pick: recommendPick(stFainted, effSlots), effSlots, rebirthStage: Math.min(m2.checkpoint || 1, 10) - 1 });
+    setG({ ...stFainted, phase: "dead", pick: recommendPick(stFainted, effSlots), effSlots, rebirthStage: Math.min(m2.checkpoint || 1, 10) - 1, deathNewBest: stFainted.floor > prevBest });
   }
 
   /* ---------- 敵の行動 ---------- */
@@ -6027,6 +6162,7 @@ export default function KiriwatariNoMori() {
     if (turn > EVENT_TURNS) {
       // 捕獲完了 — ここで初めて当日分を確定し、報酬状態を保存する
       updateMeta((m) => ({ ...commitEventDay(m), eventReward: { converted: [], reward2x: false } }));
+      syncShrineNotify();
       try { window.webkit?.messageHandlers?.progress?.postMessage({ event: "event_challenge", reward2x: false, slot: shrineSlotAt(eventPreviewAt ?? Date.now()).slot.id }); } catch (_) {}
       setG((prev) => ({ ...prev, event: { ...prev.event, phase: "reward" } }));
     } else {
@@ -6265,10 +6401,12 @@ export default function KiriwatariNoMori() {
               onClick={writeReview}>
               ★ レビューする
             </button>
+            {!isAndroid() && (
             <button className="kw-btn ghost" style={{ fontSize: 12, padding: "6px 16px", opacity: .65 }}
               onClick={() => openURL(DEVELOPER_URL)}>
               他のアプリも見る
             </button>
+            )}
           </div>
         </div>
         {/* 章選択 — 背景が透けて見えるよう半透明 */}
@@ -6279,6 +6417,7 @@ export default function KiriwatariNoMori() {
               <h2 style={{ letterSpacing: ".2em" }}>{savedRun && savedRun.phase !== "dead" ? "章を選んでやり直す" : "章 を 選 ぶ"}</h2>
               <div className="kw-sub">
                 ボスを倒した章の頭から再挑戦できます。継承品はそのまま持ち込まれます。
+                <span style={{ display: "block", fontSize: 12, margin: "2px 0" }}>右上の「弱点」は、その章の敵で見つけた弱点の多い属性です(図鑑に記録したものから)。</span>
                 {savedRun && savedRun.phase !== "dead" && <>
                   中断中の冒険がある場合は、所持品とHPを保ったまま章の頭へ移動します。<br />
                   <span style={{ fontSize: 12 }}>移動すると、今の冒険の現在地が移動先の章に変わります。「中断してタイトルへ」で戻ったあとの「再開」は、その章から始まります。踏破記録や継承枠などの記録は減りません。</span>
@@ -6318,6 +6457,18 @@ export default function KiriwatariNoMori() {
                       }}>
                       {/* ステージ背景プレビュー */}
                       <StageBackdrop floor={i * 10 + 1} preview={true} />
+                      {/* この章の敵で見つけた弱点(多い順に2つまで。図鑑に記録済みのものだけ) */}
+                      {(() => {
+                        const wk = foundWeakTypesOf(i, meta.discovered);
+                        if (wk.length === 0) return null;
+                        return (
+                          <div data-ch-weak={ch} style={{ position: "absolute", top: 6, right: 6, display: "flex", alignItems: "center", gap: 3,
+                            background: "rgba(6,10,8,.62)", borderRadius: 4, padding: "2px 4px" }}>
+                            <span style={{ fontSize: 11, color: "var(--mist)", letterSpacing: ".05em" }}>弱点</span>
+                            {wk.map((t) => <span key={t} className="kw-chip weak" style={{ fontSize: 11, padding: "0 4px", letterSpacing: 0 }}>{t}</span>)}
+                          </div>
+                        );
+                      })()}
                       {/* テキスト */}
                       <div style={{ position: "absolute", inset: 0, padding: "10px 12px", display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
                         <div style={{ fontSize: 11, color: "var(--mist)", letterSpacing: ".25em", marginBottom: 2 }}>第{ch}章</div>
@@ -6760,6 +6911,7 @@ export default function KiriwatariNoMori() {
                 朝・昼・夜に1回ずつ挑戦できます。<br />
                 金枝の古精を捕まえると宝樹の雫が1つもらえ、<br />
                 精の結晶か継承枠に変えられます。
+                {rewardAdUsesLeft(meta) > 0 && <><br />広告を見ると、雫が2つになります。</>}
               </div>
               {/* 今日の時間表 */}
               <div className="kw-shrine-table" style={{ marginTop: 14, textAlign: "left", border: "1px solid rgba(157,180,166,.18)", borderRadius: 8, overflow: "hidden" }}>
@@ -6802,6 +6954,7 @@ export default function KiriwatariNoMori() {
               ) : (
                 <div style={{ marginTop: 14, fontSize: 13, color: "var(--hotaru)" }}>{est.slot.label}の分は受け取り済みです。<br />次は{est.next.label}の{slotHourLabel(est.next.from)}から挑戦できます。</div>
               )}
+              {shrineNotifyRow}
             </div>
           )}
 
@@ -6858,6 +7011,22 @@ export default function KiriwatariNoMori() {
                 古精を捕まえた。{remaining > 0 ? "使いみちを選んでください" : `次は${est.next.label}の${slotHourLabel(est.next.from)}から挑戦できます。`}
               </div>
 
+              {/* 報酬2倍の広告。使いみちを先に選ぶと気づかずに出てしまうので、選ぶ前に見える位置に置く。
+                  報酬の量(雫1つ、広告で2つ)と1日の回数は変えない。広告を見なくても下からそのまま選べる。 */}
+              {canAd && (
+                <button className="kw-btn primary" style={{ width: "100%", padding: "12px 8px", fontSize: 12.5, whiteSpace: "normal", opacity: adPending ? .6 : 1 }}
+                  disabled={adPending}
+                  onClick={() => requestRewardAd("eventDew")}>
+                  {adPending ? "広告を読み込み中…（15秒ほどかかります）" : `広告を見て報酬を2倍にする（本日あと${rewardAdUsesLeft(meta)}回）`}
+                </button>
+              )}
+              {!ev.adClaimed && !ev.reward2x && rewardAdFailNote({ marginTop: 8 })}
+              {canAd && (
+                <div style={{ textAlign: "center", fontSize: 12, color: "var(--mist)", margin: "14px 0 8px" }}>
+                  {remaining > 0 ? "広告を見ずに、使いみちを選ぶこともできます" : "広告を見ると、もう1つ選べます"}
+                </div>
+              )}
+
               {remaining > 0 ? (
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                   <button className="kw-btn ghost" style={{ textAlign: "left", padding: "12px 14px" }}
@@ -6875,19 +7044,11 @@ export default function KiriwatariNoMori() {
                   )}
                 </div>
               ) : (
-                <button className="kw-btn primary" style={{ width: "100%", padding: "12px", fontSize: 13 }}
+                <button className={`kw-btn ${canAd ? "ghost" : "primary"}`} style={{ width: "100%", padding: "12px", fontSize: 13 }}
                   onClick={() => setG({ screen: "title" })}>祠 を 出 る</button>
               )}
+              {remaining <= 0 && shrineNotifyRow}
 
-              {canAd && (
-                <button className="kw-btn ghost" style={{ width: "100%", marginTop: 10, padding: "10px", fontSize: 12.5,
-                  color: "var(--hotaru)", borderColor: "rgba(232,180,74,.35)", opacity: adPending ? .6 : 1 }}
-                  disabled={adPending}
-                  onClick={() => requestRewardAd("eventDew")}>
-                  {adPending ? "広告を読み込み中…（15秒ほどかかります）" : `広告を見て報酬を2倍にする（本日あと${rewardAdUsesLeft(meta)}回）`}
-                </button>
-              )}
-              {!ev.adClaimed && !ev.reward2x && rewardAdFailNote()}
             </div>
           )}
         </div>
@@ -7633,6 +7794,11 @@ export default function KiriwatariNoMori() {
         <div className="kw-overlay">
           <div className="kw-panel kw-sheet">
             <h2 style={{ color: "var(--danger)" }}>旅人は倒れた</h2>
+            {/* 今回たどり着いた層と、これまでの最深。最深を越えたら「最深を更新!」(表示だけ。報酬なし) */}
+            <div className="kw-death-depth" style={{ textAlign: "center", fontSize: 13, color: "var(--mist)", margin: "2px 0 8px" }}>
+              今回 <b style={{ color: "var(--paper)" }}>{floorLabel(g.floor)}</b> ／ 最深 {floorLabel(meta.bestFloor)}
+              {g.deathNewBest && <span className="kw-death-newbest" style={{ marginLeft: 8, color: "var(--hotaru)", fontWeight: 700 }}>最深を更新!</span>}
+            </div>
             <div className="kw-sub">
               しかし魂は森を巡り、また灯りの下へ還る。<br />
               <b style={{ color: "var(--hotaru)" }}>継承枠 {g.effSlots ?? meta.slots} つ</b>まで、次の生へ持ち越す品を選べます。ロック中のアイテムは優先して選ばれますが、枠を超えた分は、ほかのアイテムと同じく持ち越せません。{(g.effSlots ?? meta.slots) > meta.slots ? <span style={{ color: "var(--hotaru)", fontSize: 11.5 }}>（宝珠+{(g.effSlots ?? meta.slots) - meta.slots}）</span> : ""}<br />

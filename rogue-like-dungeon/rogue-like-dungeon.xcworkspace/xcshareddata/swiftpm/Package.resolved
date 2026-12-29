@@ -1,5 +1,5 @@
 {
-  "originHash" : "5e9b527b190a8c666ea8c5934119daf540c5837efa0377973461a2242c1120d9",
+  "originHash" : "e79496e05b8c78d657ef2a218b7bb3a51d755947a9b9a61de193848b264295ed",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -17,6 +17,15 @@
       "state" : {
         "revision" : "3e33dd27dd4c69bd81c7c81fe61d8ccf58846902",
         "version" : "11.3.1"
+      }
+    },
+    {
+      "identity" : "fbaudiencenetwork",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/facebook/FBAudienceNetwork",
+      "state" : {
+        "revision" : "4a7051592f50bb276c7346d5751967cdbbd64ac6",
+        "version" : "6.22.1"
       }
     },
     {
@@ -101,12 +110,30 @@
       }
     },
     {
+      "identity" : "levelplay-facebook-adapter-swift-package",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ironsource-mobile/LevelPlay-Facebook-Adapter-Swift-Package",
+      "state" : {
+        "branch" : "main",
+        "revision" : "ae4c492c3632fde75574925ab0280556893908b5"
+      }
+    },
+    {
+      "identity" : "levelplay-mintegral-adapter-swift-package",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ironsource-mobile/LevelPlay-Mintegral-Adapter-Swift-Package",
+      "state" : {
+        "branch" : "main",
+        "revision" : "6589db080bf32ce508f1d26025b4206df4155b3c"
+      }
+    },
+    {
       "identity" : "levelplay-swift-package",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ironsource-mobile/LevelPlay-Swift-Package",
       "state" : {
         "branch" : "main",
-        "revision" : "3093cf731af059a3819ef62c4c0dafe34e8e2d28"
+        "revision" : "c5dc798c3db4ee94f2c0c69fe6777be20ed795b5"
       }
     },
     {
@@ -115,7 +142,25 @@
       "location" : "https://github.com/ironsource-mobile/LevelPlay-UnityAds-Adapter-Swift-Package",
       "state" : {
         "branch" : "main",
-        "revision" : "995e0289b3cd587da6cb4c1c4e418e204bae8bb8"
+        "revision" : "3bd84f6e5445e7a1dc79ed95946d0f23710345b6"
+      }
+    },
+    {
+      "identity" : "levelplay-vungle-adapter-swift-package",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ironsource-mobile/LevelPlay-Vungle-Adapter-Swift-Package",
+      "state" : {
+        "branch" : "main",
+        "revision" : "046762a2d6d2dea084603a908131980ac2965a6b"
+      }
+    },
+    {
+      "identity" : "mintegraladsdk-swift-package",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Mintegral-official/MintegralAdSDK-Swift-Package",
+      "state" : {
+        "revision" : "13c66a0bcecb282cc87a768009d60ef2dc87d936",
+        "version" : "8.2.0"
       }
     },
     {
@@ -150,8 +195,17 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Unity-Technologies/Unity-Ads-Swift-Package",
       "state" : {
-        "revision" : "589ebfb7a28cc9171856ced7a9429d9770ec31a5",
-        "version" : "4.20.0"
+        "revision" : "0e6a0bb207582a954de5d076a20c28d9d5d0686f",
+        "version" : "4.22.0"
+      }
+    },
+    {
+      "identity" : "vungleadssdk-swiftpackagemanager",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Vungle/VungleAdsSDK-SwiftPackageManager",
+      "state" : {
+        "revision" : "46320e4292866cc42a50786b4107f5eeb2e84039",
+        "version" : "7.8.1"
       }
     }
   ],

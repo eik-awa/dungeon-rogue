@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 起動画面(アイコンだけ)。ゲームの最初の画面が描けるまで出しておく -->
+    <style name="Theme.Kw.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/kw_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+        <item name="postSplashScreenTheme">@style/Theme.Kw</item>
+    </style>
+
+    <style name="Theme.Kw" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/kw_bg</item>
+        <item name="android:statusBarColor">@color/kw_bg</item>
+        <item name="android:navigationBarColor">@color/kw_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
