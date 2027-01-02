@@ -330,6 +330,35 @@ struct GameWebView: UIViewRepresentable {
                 if let clears = body["clears"] as? Int {
                     Analytics.setUserProperty(String(clears), forName: "total_clears")
                 }
+            case "boss_loss":
+                // 章の主に負けたとき、どれだけ届かなかったか(壁の前の「加護」の効果量を決めるための計測)。
+                // 数値は0埋めの文字列にする(GA4 のカスタムディメンションで、番号順に並べて分布を見るため)。
+                Analytics.logEvent("boss_loss", parameters: [
+                    "stage": num("stage", 2),
+                    "boss_hp": num("bossHp", 3),   // 主の残りHP(%)
+                    "max_hp": num("maxHp", 4),
+                    "def": num("def", 3),
+                    "atk": num("atk", 4),          // 持っている武器の攻撃力の最大
+                    "turns": num("turns", 2),
+                    "loss_n": num("lossN", 2),     // この章の主に負けた回数(今回を含む)
+                    "revived": flag("revived"),
+                ])
+            case "boss_win":
+                Analytics.logEvent("boss_win", parameters: [
+                    "stage": num("stage", 2),
+                    "loss_n": num("lossN", 2),     // 勝つまでにこの章の主に負けた回数
+                    "hp_pct": num("hpPct", 3),     // 勝ったときに残っていたHP(%)
+                    "turns": num("turns", 2),
+                    "first": flag("first"),        // この章を初めて越えたか
+                ])
+            case "first_title_action":
+                // 初めての人がタイトルで最初に押したもの。イベント名に入れて、イベント一覧だけで数えられるようにする。
+                let known: Set<String> = ["forest", "shrine", "shrine_banner", "settings"]
+                let action = str("action")
+                if known.contains(action) { Analytics.logEvent("first_title_\(action)", parameters: [:]) }
+            case "first_title_leave":
+                // 初めての人が、冒険を始めないままタイトルでアプリを離れた(秒数と、それまでに押したもの)
+                Analytics.logEvent("first_title_leave", parameters: ["sec": num("sec", 4), "action": str("action")])
             case "reward_granted", "reward_lost":
                 // 視聴完了した広告の報酬を渡せたか(ネイティブの reward_ad_completed と突き合わせる)。
                 Analytics.logEvent(event, parameters: ["context": str("context"), "reason": str("reason")])

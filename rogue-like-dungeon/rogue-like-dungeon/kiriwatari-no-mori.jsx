@@ -1002,6 +1002,8 @@ const DEFAULT_META = { slots: 1, deaths: 0, bestFloor: 1, clears: 0, rushBest: 0
   // inherited の有無では「一度も武器を持ったことがないか」を正しく判定できない
   // (starterState は常に武器を1本持たせるので、ラン開始が一度でもあれば true になる)。
   everHadWeapon: false,
+  // 章ごとに、その章の主に負けた回数({ "4": 3 } の形)。計測(boss_loss / boss_win の loss_n)にだけ使う。
+  bossLosses: {},
   // 袋の中身の並び順。"type" = 種類別(かつ同種内はレア度順、既定) / "acquired" = 入手順。
   bagSortMode: "type" };
 const COMPENSATION_DEW_AMOUNT = 5;
@@ -3874,6 +3876,26 @@ export default function KiriwatariNoMori() {
   const trackReward = (event, params) => {
     try { window.webkit?.messageHandlers?.progress?.postMessage({ event, ...params }); } catch (_) {}
   };
+  // 初めての人が、タイトルで最初に何を押したか・押さずに離れたか(最初の潜航の前に離れる人を調べる計測)。
+  // 一度も冒険を始めていない人(everHadWeapon が false)だけ。1回の起動で1回まで。
+  const firstTitleActRef = useRef(null);
+  const firstTitleLeaveRef = useRef(false);
+  const logFirstTitle = (action) => {
+    if (firstTitleActRef.current || !metaRef.current || metaRef.current.everHadWeapon) return;
+    firstTitleActRef.current = action;
+    trackReward("first_title_action", { action });
+  };
+  useEffect(() => {
+    const t0 = Date.now();
+    const onHide = () => {
+      if (document.visibilityState !== "hidden" || firstTitleLeaveRef.current) return;
+      if (!metaRef.current || metaRef.current.everHadWeapon || gRef.current?.screen !== "title") return;
+      firstTitleLeaveRef.current = true;
+      trackReward("first_title_leave", { sec: Math.round((Date.now() - t0) / 1000), action: firstTitleActRef.current || "none" });
+    };
+    document.addEventListener("visibilitychange", onHide);
+    return () => document.removeEventListener("visibilitychange", onHide);
+  }, []);
   useEffect(() => {
     const id = setInterval(() => {
       const askedAt = rewardAdAskedAtRef.current;
@@ -5311,6 +5333,14 @@ export default function KiriwatariNoMori() {
       // 章ごとの到達回数(ボス討伐)を Firebase の「イベント」一覧だけで階層別に数えられるよう、
       // 階層ごとに別名のイベントとして送る(weapon_boss_kill と同じタイミング)。
       try { window.webkit?.messageHandlers?.progress?.postMessage({ event: "boss_kill_stage", stage }); } catch (_) {}
+      // 主に勝ったとき: それまで何回負けたか・どれだけ余裕があったか(boss_loss と対で、壁の前の「加護」を決める計測)
+      trackReward("boss_win", {
+        stage,
+        lossN: (metaRef.current.bossLosses || {})[stage] || 0,
+        hpPct: Math.round((st.player.hp / Math.max(1, maxHpOf(st, metaRef.current))) * 100),
+        turns: st.turn || 1,
+        first: stage >= checkpointBefore,
+      });
       if (stage >= 10) {
         // 百層踏破 — エンディング。所持品は全て次の生へ持ち越せるが、次の生が実際に
         // 保持できる上限(武器スロット+防具3+袋の最大数)は超えられないため、価値の高い順に切り詰める。
@@ -5401,6 +5431,23 @@ export default function KiriwatariNoMori() {
         poisoned: (stFainted.player?.poison || 0) > 0, revived: !!stFainted.reviveUsed,
       });
     } catch (_) {}
+    // 章の主に負けたとき: どれだけ届かなかったかを送る(壁の前の「加護」の効果量を決めるための計測)。
+    // ボスラッシュは対象外。主が倒された後に取り巻きだけに負けた場合も対象外。
+    const bossFoe = (stFainted.enemies || []).find((e) => e.boss && e.hp > 0);
+    if (bossFoe && !stFainted.rush) {
+      const stage = stageOf(stFainted.floor) + 1;
+      const m3 = updateMeta((m) => ({ ...m, bossLosses: { ...(m.bossLosses || {}), [stage]: ((m.bossLosses || {})[stage] || 0) + 1 } }));
+      trackReward("boss_loss", {
+        stage,
+        bossHp: Math.round((bossFoe.hp / Math.max(1, bossFoe.maxHp)) * 100),
+        maxHp: maxHpOf(stFainted, m3),
+        def: armorDef(stFainted, m3),
+        atk: Math.max(0, ...(stFainted.weapons || []).filter(Boolean).map((w) => w.atk || 0)),
+        turns: stFainted.turn || 1,
+        lossN: m3.bossLosses[stage],
+        revived: !!stFainted.reviveUsed,
+      });
+    }
     // 初めての冒険(1回目の死亡)で何層まで行けたか。序盤の離脱を調べるための計測
     if (m2.deaths === 1) {
       try { window.webkit?.messageHandlers?.progress?.postMessage({ event: "first_death", floor: stFainted.floor, stage: stageOf(stFainted.floor) + 1 }); } catch (_) {}
@@ -6286,7 +6333,7 @@ export default function KiriwatariNoMori() {
         <StageBackdrop floor={1} />
         <div className="kw-vignette" />
         <button className="kw-btn ghost" style={{ position: "fixed", top: "calc(14px + env(safe-area-inset-top))", right: 16, zIndex: 10, padding: "6px 10px" }}
-          onClick={() => setG((s) => ({ ...s, settingsOpen: true }))}>
+          onClick={() => { logFirstTitle("settings"); setG((s) => ({ ...s, settingsOpen: true })); }}>
           <Settings size={16} />
         </button>
         <div className="kw-title">
@@ -6351,7 +6398,7 @@ export default function KiriwatariNoMori() {
           {!savedRun && (
             <div style={{ display: "flex", gap: 8, marginTop: 8, justifyContent: "center" }}>
               <button className="kw-btn primary" style={{ padding: "13px 32px", fontSize: 14 }}
-                onClick={() => startRun()}>
+                onClick={() => { logFirstTitle("forest"); startRun(); }}>
                 {meta.checkpoint > 1 ? `第${Math.min(meta.checkpoint, 10)}章から続ける` : "森 へ 入 る"}
               </button>
               {meta.checkpoint > 1 && (
@@ -6391,7 +6438,7 @@ export default function KiriwatariNoMori() {
               <button className="kw-btn ghost" style={{ padding: "10px 28px", position: "relative",
                 borderColor: "rgba(232,180,74,.5)", color: "var(--hotaru)",
                 textAlign: "center", lineHeight: 1.5 }}
-                onClick={() => { setShowEventBanner(false); setG({ screen: "event", event: { phase: "intro" } }); }}>
+                onClick={() => { logFirstTitle("shrine"); setShowEventBanner(false); setG({ screen: "event", event: { phase: "intro" } }); }}>
                 {eventStatus(meta).period.named && (
                   <div style={{ fontSize: 11.5, opacity: 0.75, letterSpacing: ".1em" }}>🎉 {eventStatus(meta).period.name}</div>
                 )}
@@ -6857,7 +6904,7 @@ export default function KiriwatariNoMori() {
               <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
                 <button className="kw-btn ghost" style={{ padding: "9px 18px", fontSize: 13,
                   borderColor: "rgba(232,180,74,.5)", color: "var(--hotaru)" }}
-                  onClick={() => { setShowEventBanner(false); setG({ screen: "event", event: { phase: "intro" } }); }}>
+                  onClick={() => { logFirstTitle("shrine_banner"); setShowEventBanner(false); setG({ screen: "event", event: { phase: "intro" } }); }}>
                   祠 へ 行 く
                 </button>
                 <button className="kw-btn ghost" style={{ padding: "9px 18px", fontSize: 13 }}
@@ -7973,21 +8020,9 @@ export default function KiriwatariNoMori() {
           <div className="kw-panel kw-sheet" style={{ maxWidth: 520, textAlign: "left" }}>
             <h2 style={{ letterSpacing: ".2em" }}>森へようこそ</h2>
             <div className="kw-sub" style={{ fontSize: 14, lineHeight: 1.95, marginTop: 8, color: "var(--paper)" }}>
-              <b style={{ color: "var(--hotaru)" }}>■ 攻撃</b><br />
-              下の<b>武器</b>アイコンをタップします。<br />
-              単体攻撃は、続けて敵をタップします。<br />
-              全体攻撃(本・楽器)は、すぐ発動します。<br />
-              長押しすると、武器の詳細が出ます。<br />
-              <b style={{ color: "var(--hotaru)" }}>■ 弱点</b><br />
-              武器には <b>斬・突・打・魔・音</b> の属性があります。<br />
-              「<b style={{ color: "var(--hotaru)" }}>弱点をつける!</b>」と出た敵には、ダメージが1.6倍になります。<br />
-              耐性のある敵には、0.5倍です。<br />
-              <b style={{ color: "var(--hotaru)" }}>■ 守りと回復</b><br />
-              <b>防御</b>を押すと、次に受けるダメージが半分になります。<br />
-              <b>袋</b>から、回復アイテムも使えます(1ターン使います)。<br />
-              <b style={{ color: "var(--hotaru)" }}>■ 倒れても</b><br />
-              選んだ装備は、次の旅に引き継げます。<br />
-              到達した章から、やり直せます。
+              下の<b>武器</b>を押して、<b>敵</b>を押すと攻撃します。<br />
+              「<b style={{ color: "var(--hotaru)" }}>弱点をつける!</b>」と出た敵には、大きなダメージになります。<br />
+              倒れても、選んだ装備は次の旅に引き継げます。
             </div>
             <div className="kw-actions" style={{ justifyContent: "center" }}>
               <button className="kw-btn primary" style={{ padding: "10px 30px" }} onClick={() => setG((s) => ({ ...s, coach: false }))}>はじめる</button>
