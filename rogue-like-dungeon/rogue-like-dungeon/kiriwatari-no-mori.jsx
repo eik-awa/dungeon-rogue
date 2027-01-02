@@ -25,9 +25,12 @@ import {
 // App Store 上の本アプリ(ダンジョンローグ)の数値 ID。レビュー投稿・他アプリ導線で使用。
 const APP_STORE_ID = "6788750579";
 const DEVELOPER_URL = "https://apps.apple.com/developer/eiki-ogawa/id1701253076";
+// Android 版で動いているか。Android のシェル(MainActivity)が window.kwPlatform = "android" を入れる。
+// iOS 版とテストは入れない。ほかのアプリは App Store にしか無いので、Android では紹介を出さない。
+const isAndroid = () => typeof window !== "undefined" && window.kwPlatform === "android";
 
 // 同じ開発者のほかのアプリ(設定の「ほかのアプリ」と記念イベントで紹介する)。
-// 紹介するのは深海戦航・ひとふで勇者・灰宮村の3本。説明は LP(appstore-landing-page/assets/apps.js)の紹介文をもとに短くしたもの。
+// 紹介するのは深海戦航・積み積み・ひとふで勇者・灰宮村の4本。説明は LP(appstore-landing-page/assets/apps.js)の紹介文をもとに短くしたもの。
 // アイコン(96px)とスクリーンショット1枚を画像として埋め込んでいる。
 const OTHER_APPS = [
   { slug: "deep-sea", name: "深海戦航", genre: "ローグライクRPG", id: "6833974033",
@@ -35,6 +38,11 @@ const OTHER_APPS = [
     points: ["出航のたびに、連れて行くクルーが抽選で変わる", "弱点を読んで戦う、ターン制のコマンドバトル", "隊が沈んでも、記録した仲間と遺物は次の潜航へ残る"],
     shot: "data:image/jpeg;base64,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", shotShape: "tall",
     icon: "data:image/jpeg;base64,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" },
+  { slug: "tsumi-tsumi", name: "積み積み", genre: "タワースタッキング", id: "6779612241",
+    catch: "揺れるブロックをタップで落として、空の上まで積み上げる",
+    points: ["タップひとつで落とすだけ。ぴったり重ねると、削れたブロックが少し戻る", "塔が高くなるほど、空は黄昏から夜へ、そして宇宙へ", "1回が短く、すきま時間に遊べる。記録は画像にしてシェアできる"],
+    shot: "data:image/jpeg;base64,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", shotShape: "tall",
+    icon: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCABgAGADASIAAhEBAxEB/8QAHAAAAgIDAQEAAAAAAAAAAAAABAUDBwEGCAAC/8QANhAAAQMCBAUBBAgHAAAAAAAAAQACAwQRBRIhMQYTQVFhcSIycrIHFCNCUoGRsSY0RFTB4fD/xAAaAQABBQEAAAAAAAAAAAAAAAADAAECBAUG/8QAIhEAAgMAAgIBBQAAAAAAAAAAAAECAxEEEgVxMQYUISKB/9oADAMBAAIRAxEAPwDmPKvZVKGrOVa+A8IcqyGKYNWQ3wkLqQZF7IAbaX7ItsdwuhMSw2lj4M4XMEnCEFPVVwMwpqJzo60AgMawuje4uHtXuLE9xombwhOXXDnHlo2rwiuo6Slqaqllip6oEwyOHsv2On5EGx6EFdNcV4Zhp4QZCKHDoHUVPOOZUYf9lT5jfN/L6DqcuXX9Vz3imI01VgeGYbSUL6UUeZ8jufnE8jgM0hGUWcbAbkAADuS0Xo0J9/hGuiNZ5fhFiPVTCnvHmFlPAmC0xrBjRr48t7qFwTCw8GlfQavsN0spGtF07J4Q5VLHHfoiY4g4eb7JjQ0BmF29DvbRJIfAGGmza6+g3sugoMfnxHBuC4uH6B0WGuxB8f1H2HyCCmdG4OuSAHiziXAj3j3VJPgEcxYw2c0e1qnHCnDOKcQTZMPgdIwE5p3nLHGfJ2v4FylJJgbYJrtJ4kXDXVdDWR8Y0eFT01dX/U54uTTZA+QyAm7SbB4b96xNvK5wbASL9FtfEnCeLcPVIZiNMWRkkRzs9qN/o7/BsUofGxjWxhr2HZziRZNGKSHpgkti9TFrqctbmIsL2WXOa1tm7DRGTg2y6kAbdignt0IFk4VoElddDub+iIkaAfKhdbXRM2NhO1t0VFENCdFHC24TKlhDi0uItvqloRI+6Ol5nQd97LaOGMOmqS+OmgMkpPutHT16BJJLtYGxkZToS3orU4UxiLDqSKmkp2NjsLvibYk93d1GU8+Cvy73x4p5uk+B/R5RFzZ8Za2Z178hhs0fE7c+g0VjUMMVPCyGniZFCwWaxjQ1rR4AQFBURVMQkp5GyMPVqZw7hDTb+TneRfZc9mwl8MVRTvhqImSwvFnRvaHNcPIKrji36LqeqhfLw85tPKNRTSk8s/C7dvobj0VlsXpZWRMzSODW9ypr8AaOTZRLa2cj47h1fgldJTYpTTU0w+5ILZh3adiPISZ8mna+/ZdRcfvpcT4YxKKekinZHTySMMrQSxwaSHN7FcsPGg72S7nS8Pk/dQbaxojkIv4UBOi+3aBRvItom0t5gxiHbZMI22h1cOyAp7G1zZGDa1/yQpWB4QGdBMwOa14zNOhW30koLWkaCwsFolNmMgsdAtupH5Y2fCFGEuzM/wAvH9I/02nDa2WmkElPI6N46jr691vGDcSRS5WVoEbtuY33T69lWdNNsmtNNtqinOTiWjU4qxgLacZz+I7f7SySd8zy6Vxc7ygRIs83ymbBqOEHEj/4dxUD+0l+QrmV+rR6LpDiGS+AYmO9LL8hXObwbAIcpYdD4aOwn7QE9QP2RE2iFedUlPTVlHBnTO2JTCJ19DulMB0CY0z7HXVU52FuuIzg00AAWwwG8TLfhC1yA5h2T2B9o2DwETiz2TM7zUchD2xjDJlKZU0+o1SZhuiYZCCNVdOblEsMTeVnnXS4S+Vnm+VHCvh9Y5LfBcQF/wCnk+UqhJW2aruxeS+FVovvA/5SqXqBoqnJl1aOn8DDa5+0Kpgg5N0fONUDNohxsNSyAVTnZMoBeyWU17hN6Rt7KnZPCzTHQ+nGicx+430S2CPTZMm+6PRG8bPtORn+ej1rh7ZNG9ExuFwgeqmifqFrHLtG7CTysiRCiTRezqWFXDOJvvhtWO8T/wBiqoqGqz6596KoHeN37KuaiO3RY3k59ZxOu+m4bVZ7QtdBSuoaiSWdzalrhy4w24cOuv8A1kknGqc1TN0rnboUCuzTZtrP/9k=" },
   { slug: "hitohude-hero", name: "ひとふで勇者", genre: "一筆書きパズルRPG", id: "6838216205",
     catch: "指一本でなぞって斬る、一筆書きパズルRPG",
     points: ["勇者から指をはなさずになぞって、剣を拾い集める", "1本の線で敵をまとめて倒すと連撃。威力がどんどん上がる", "全100ステージ。少ないターンでクリアして星3を狙う"],
@@ -999,6 +1007,8 @@ const DEFAULT_META = { slots: 1, deaths: 0, bestFloor: 1, clears: 0, rushBest: 0
   // inherited の有無では「一度も武器を持ったことがないか」を正しく判定できない
   // (starterState は常に武器を1本持たせるので、ラン開始が一度でもあれば true になる)。
   everHadWeapon: false,
+  // 章ごとに、その章の主に負けた回数({ "4": 3 } の形)。計測(boss_loss / boss_win の loss_n)にだけ使う。
+  bossLosses: {},
   // 袋の中身の並び順。"type" = 種類別(かつ同種内はレア度順、既定) / "acquired" = 入手順。
   bagSortMode: "type" };
 const COMPENSATION_DEW_AMOUNT = 5;
@@ -1016,6 +1026,11 @@ const rewardAdUsesLeft = (meta) => {
   if (!ra || ra.date !== rewardAdTodayKey()) return REWARD_AD_DAILY_LIMIT;
   return Math.max(0, REWARD_AD_DAILY_LIMIT - ra.count);
 };
+// 回数が戻る時刻を、残り回数の横と使い切ったときに出す(「いつ戻るのか分からない」というレビューへの対応)。
+// 表示だけで、回数・報酬・日付の境目は変えない。
+const REWARD_AD_RESET_NOTE = `日本時間の0時に${REWARD_AD_DAILY_LIMIT}回に戻ります`;
+const rewardAdLeftText = (meta) => `本日あと${rewardAdUsesLeft(meta)}回(${REWARD_AD_RESET_NOTE})`;
+const REWARD_AD_USED_UP_TEXT = `本日の広告(1日${REWARD_AD_DAILY_LIMIT}回)は使い切りました。${REWARD_AD_RESET_NOTE}。`;
 const consumeRewardAdUse = (meta) => {
   const today = rewardAdTodayKey();
   const ra = meta?.rewardAd;
@@ -1101,7 +1116,7 @@ const EVENT_PERIODS = [
   // 表示用(JST の月.日)
   startLabel: p.start.slice(5).replace("-", "."),
   endLabel: p.last.slice(5).replace("-", "."),
-  featuredApp: p.featured ? OTHER_APPS.find((a) => a.slug === p.featured) || null : null,
+  featuredApp: p.featured && !isAndroid() ? OTHER_APPS.find((a) => a.slug === p.featured) || null : null,
 }));
 const eventPeriodAt = (now) => EVENT_PERIODS.find((p) => now >= p.startMs && now < p.endMs) || SHRINE_DEFAULT;
 // このイベントを一旦無効化する(バナー・古精の出現とも止まる)。再開する時は true に戻す。
@@ -1823,10 +1838,19 @@ html, body { color: var(--paper); font-family: var(--font-body); }
   padding: 18px 4px; margin: 10px 0 0; }
 
 /* --- タイトル --- */
+/* 縦の中央寄せは justify-content: center ではなく、最初と最後の子の margin: auto で行う。
+   center だと、中身が画面より高い端末(iPhone SE など)で上側があふれ、スクロールしても届かなくなる。
+   auto の余白は、あふれるときは 0 になるので、上から並んでスクロールで全部見られる */
 .kw-title { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 18px; text-align: center;
-  padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
+  align-items: center; justify-content: flex-start; gap: 18px; text-align: center;
+  /* 上は右上の固定ボタン(設定・閉じる。下端が 約48px + 安全域)に一行目が重ならないだけ空ける */
+  padding: calc(60px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
   overflow-y: auto; }
+/* はじめの武器: iPhone では 2×2、幅のある iPad では 4つ横一列(3つ+1つに割れないように) */
+.kw-starter { display: grid; grid-template-columns: repeat(2, 110px); gap: 6px; justify-content: center; }
+@media (min-width: 520px) { .kw-starter { grid-template-columns: repeat(4, 110px); } }
+.kw-title > :first-child { margin-top: auto; }
+.kw-title > :last-child { margin-bottom: auto; }
 .kw-title h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(40px, 8vw, 74px);
   letter-spacing: .3em; text-indent: .3em; line-height: 1.25;
   text-shadow: 0 0 40px rgba(232,180,74,.25); }
@@ -2473,6 +2497,36 @@ function WeaponTraitLines({ w }) {
   );
 }
 
+/* 武器の詳細に出す「ダメージの目安」。武器種ごとの1撃の倍率は attackWith() の hit(...) の倍率と必ず一致させる
+   (短剣は会心でないとき、弓は狙った敵への1撃、本・楽器は1体あたり)。表示だけで、ダメージの計算には使わない。 */
+const WEAPON_HIT_MULT = { dagger: 1, greatsword: 2.2, axe: 1.6, bow: 1, spear: 1.1, book: 1, staff: 1.4, instrument: 1 };
+const WEAPON_HIT_NOTE = { dagger: "1撃あたり。2回攻撃します", bow: "狙った敵への1撃", book: "敵1体あたり", instrument: "敵1体あたり" };
+function weaponDamageGuideOf(w) {
+  const m = WEAPON_HIT_MULT[w.type] ?? 1;
+  const v = enchantValueOf(w);
+  const weakMul = w.ench === "weakbane" ? AFF_WEAK + v : AFF_WEAK;
+  const resMul = w.ench === "resbreak" ? AFF_RES + v : AFF_RES;
+  const base = w.atk * m;
+  return { mult: m, weakMul: enchNum(weakMul), resMul: enchNum(resMul), normal: Math.round(base), weak: Math.round(base * weakMul), res: Math.round(base * resMul) };
+}
+function WeaponDamageGuide({ w }) {
+  const d = weaponDamageGuideOf(w);
+  const note = WEAPON_HIT_NOTE[w.type];
+  return (
+    <div className="kw-trait-box kw-dmg-guide" style={{ marginTop: 8 }}>
+      <div className="kw-trait-cap">ダメージの目安{note ? `(${note})` : ""}</div>
+      <div className="kw-dmg-nums" style={{ fontSize: 13, lineHeight: 1.75, color: "var(--paper)" }}>
+        ふつう 約{d.normal}・弱点 約{d.weak}・耐性 約{d.res}
+      </div>
+      <div style={{ fontSize: 11.5, lineHeight: 1.7, color: "var(--mist)", marginTop: 2 }}>
+        <div>{`1撃のダメージ = 攻撃力 ${w.atk} × 武器の倍率 ${d.mult}倍 × 相性(弱点 ${d.weakMul}倍・耐性 ${d.resMul}倍) − 敵の防御力`}</div>
+        <div>上下に1割ほどぶれます。最低でも1は入ります。</div>
+        <div>上の数は、敵の防御力を引く前の値です。属性のスキル・力の刻印・攻撃が上がる道具で、さらに増えます。</div>
+      </div>
+    </div>
+  );
+}
+
 /* 武器の詳細(長押しで開く) */
 function WeaponInfoSheet({ w, cd, onClose }) {
   const t = WEAPON_TYPES[w.type];
@@ -2492,6 +2546,7 @@ function WeaponInfoSheet({ w, cd, onClose }) {
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
           {t.tags.map((tag) => <span key={tag} className="kw-chip res">{tag}</span>)}
         </div>
+        <WeaponDamageGuide w={w} />
         <div className="kw-actions">
           <button className="kw-btn ghost" onClick={onClose}>閉じる</button>
         </div>
@@ -2767,7 +2822,7 @@ function ShrineNotifyRow({ on, denied, toggle, openSettings }) {
       {on && <div style={{ fontSize: 11.5, color: "var(--mist)", marginTop: 4 }}>次は{nextShrineNotice(Date.now()).when}に通知します。</div>}
       {!on && denied && (
         <div style={{ fontSize: 11.5, color: "var(--mist)", marginTop: 6, lineHeight: 1.7 }}>
-          iPhone の設定で、このアプリの通知が許可されていません。<br />
+          {isAndroid() ? "端末の" : "iPhone の"}設定で、このアプリの通知が許可されていません。<br />
           <button className="kw-btn ghost" style={{ padding: "4px 12px", fontSize: 12, marginTop: 4 }} onClick={openSettings}>設定を開く</button>
         </div>
       )}
@@ -2777,7 +2832,7 @@ function ShrineNotifyRow({ on, denied, toggle, openSettings }) {
 
 function SettingsOverlay({ onClose, bgmVolume, seVolume, changeBgmVolume, changeSeVolume,
                            sleepDisabled, toggleSleep, openURL, manageConsent, consentApplicable, cssClass,
-                           meta, toggleMetaFlag, debugDevice, debugReview, debugResetReview, eventPreview, previewEvent }) {
+                           meta, toggleMetaFlag, debugDevice, debugAdsOff, toggleDebugAdsOff, debugReview, debugResetReview, eventPreview, previewEvent }) {
   const rowStyle = { display: "flex", justifyContent: "space-between", alignItems: "center",
                      padding: "8px 0", fontSize: 13, color: "var(--mist)", borderBottom: "1px solid rgba(157,180,166,.08)" };
   const sectionLabel = { fontSize: 11.5, letterSpacing: ".3em", color: "var(--mist)", marginBottom: 10, marginTop: 4 };
@@ -2875,12 +2930,14 @@ function SettingsOverlay({ onClose, bgmVolume, seVolume, changeBgmVolume, change
           </div>
         )}
 
-        {/* ほかのアプリ */}
+        {/* ほかのアプリ(App Store にしか無いので、Android では出さない) */}
+        {!isAndroid() && (
         <div style={{ marginTop: 24, borderTop: "1px solid rgba(157,180,166,.1)", paddingTop: 16 }}>
           <div style={sectionLabel}>ほかのアプリ</div>
           <div style={{ fontSize: 11.5, color: "var(--mist)", marginBottom: 10, lineHeight: 1.6 }}>同じ開発者のゲームです。タップすると App Store が開きます。</div>
           {OTHER_APPS.map((a) => <OtherAppCard key={a.slug} app={a} from="settings" openURL={openURL} />)}
         </div>
+        )}
 
         {/* プライバシー */}
         <div style={{ marginTop: 24, borderTop: "1px solid rgba(157,180,166,.1)", paddingTop: 16 }}>
@@ -2911,6 +2968,25 @@ function SettingsOverlay({ onClose, bgmVolume, seVolume, changeBgmVolume, change
             </div>
           )}
         </div>
+
+        {/* テスト端末(デバッグ端末だけに出す): 広告を一切出さない */}
+        {debugDevice && toggleDebugAdsOff && (
+          <div style={{ marginTop: 24, borderTop: "1px solid rgba(157,180,166,.1)", paddingTop: 16 }}>
+            <div style={sectionLabel}>テスト端末</div>
+            <div style={rowStyle}>
+              <span style={{ letterSpacing: ".05em", lineHeight: 1.6 }}>
+                広告を出さない
+                <br />
+                <span style={{ fontSize: 11, color: "var(--mist)" }}>(リワード広告は見ずに報酬を受け取る)</span>
+              </span>
+              <button className={`kw-btn ${debugAdsOff ? "primary" : "ghost"}`}
+                style={{ padding: "4px 14px", fontSize: 12, minWidth: 44, flexShrink: 0 }}
+                onClick={toggleDebugAdsOff}>
+                {debugAdsOff ? "ON" : "OFF"}
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* 確認用の画面(デバッグ端末だけに出す「デバッグ」の欄: レビュー依頼・祠の確認)。確認が済んだのでコメントアウト中。
             使うときは、この下のコメントを外す。
@@ -3750,6 +3826,8 @@ export default function KiriwatariNoMori() {
   // デバッグ端末(debug-config.js に登録した端末)なら true。ネイティブが appReady のあとに知らせる。
   // 設定に「デバッグ」の節(レビュー依頼の画面を出す・記録を消す)を出すのに使う。
   const [debugDevice, setDebugDevice] = useState(false);
+  // デバッグ端末の「広告を出さない」(値はネイティブが持つ。appReady のあとに知らせてくる)
+  const [debugAdsOff, setDebugAdsOff] = useState(false);
   // デバッグ: イベントの確認中なら、その時刻(ms)。null ならいつもの時刻
   const [eventPreview, setEventPreview] = useState(null);
   // 確認中だと分かるように、画面の左上に日付を出す
@@ -3781,12 +3859,13 @@ export default function KiriwatariNoMori() {
   useEffect(() => {
     window.__setConsentApplicable__ = (value) => setConsentApplicable(!!value);
     window.__setDebugDevice__ = (value) => setDebugDevice(!!value);
+    window.__setDebugAdsOff__ = (value) => setDebugAdsOff(!!value);
     try { window.webkit?.messageHandlers?.appReady?.postMessage({}); } catch {}
     try {
       const sl = localStorage.getItem("kw-sleep") !== "0";
       window.webkit?.messageHandlers?.settings?.postMessage({ sleep: sl });
     } catch {}
-    return () => { delete window.__setConsentApplicable__; delete window.__setDebugDevice__; };
+    return () => { delete window.__setConsentApplicable__; delete window.__setDebugDevice__; delete window.__setDebugAdsOff__; };
   }, []);
 
   // 自己ベスト等を Firebase のユーザープロパティへ同期する(起動時・死亡時・章クリア時に発火)
@@ -3833,6 +3912,26 @@ export default function KiriwatariNoMori() {
   const trackReward = (event, params) => {
     try { window.webkit?.messageHandlers?.progress?.postMessage({ event, ...params }); } catch (_) {}
   };
+  // 初めての人が、タイトルで最初に何を押したか・押さずに離れたか(最初の潜航の前に離れる人を調べる計測)。
+  // 一度も冒険を始めていない人(everHadWeapon が false)だけ。1回の起動で1回まで。
+  const firstTitleActRef = useRef(null);
+  const firstTitleLeaveRef = useRef(false);
+  const logFirstTitle = (action) => {
+    if (firstTitleActRef.current || !metaRef.current || metaRef.current.everHadWeapon) return;
+    firstTitleActRef.current = action;
+    trackReward("first_title_action", { action });
+  };
+  useEffect(() => {
+    const t0 = Date.now();
+    const onHide = () => {
+      if (document.visibilityState !== "hidden" || firstTitleLeaveRef.current) return;
+      if (!metaRef.current || metaRef.current.everHadWeapon || gRef.current?.screen !== "title") return;
+      firstTitleLeaveRef.current = true;
+      trackReward("first_title_leave", { sec: Math.round((Date.now() - t0) / 1000), action: firstTitleActRef.current || "none" });
+    };
+    document.addEventListener("visibilitychange", onHide);
+    return () => document.removeEventListener("visibilitychange", onHide);
+  }, []);
   useEffect(() => {
     const id = setInterval(() => {
       const askedAt = rewardAdAskedAtRef.current;
@@ -4011,6 +4110,13 @@ export default function KiriwatariNoMori() {
     setSleepDisabled(next);
     try { localStorage.setItem("kw-sleep", next ? "1" : "0"); } catch {}
     try { window.webkit?.messageHandlers?.settings?.postMessage({ sleep: next }); } catch {}
+  }
+
+  // デバッグ端末の「広告を出さない」を切り替える。保存はネイティブ側(UserDefaults)で、meta には入れない
+  function toggleDebugAdsOff() {
+    const next = !debugAdsOff;
+    setDebugAdsOff(next);
+    try { window.webkit?.messageHandlers?.settings?.postMessage({ debugAdsOff: next }); } catch {}
   }
 
   /* ---------- 次の祠が開いたら知らせる(ローカル通知。ShrineNotifier.swift) ---------- */
@@ -4462,6 +4568,7 @@ export default function KiriwatariNoMori() {
 
   // タスクキル・中断後の再開。休息中なら休息を、戦闘中なら保存した敵のまま戦闘を復元する。
   function resumeRush(run) {
+    if (gRef.current?.screen === "run") return; // 連打で2回再開しない(startBossRush と同じ)
     const rush = run?.rush;
     if (!rush || !Number.isInteger(rush.idx) || rush.idx < 0 || rush.idx >= RUSH_TOTAL) {
       clearRush(); setSavedRush(null); return;
@@ -4490,6 +4597,7 @@ export default function KiriwatariNoMori() {
       if (!base.rush.reviveUsed && rewardAdUsesLeft(metaRef.current) > 0) {
         saveRun(offer.floor, offer.node, offer.player, offer.weapons, offer.armor, offer.inv, offer.cds, offer.lastRareSeen, offer.orbBagBonus, enemiesToSave(offer), null, null, runExtraOf(offer));
         setG(offer);
+        gRef.current = offer;
       } else finishRush(offer, false);
       return;
     }
@@ -4497,6 +4605,7 @@ export default function KiriwatariNoMori() {
     if (!restPhase) restored = savedEnemies.length > 0 ? { ...base, enemies: savedAll, turn: run.turn || 1 } : enterNode(base);
     saveRun(restored.floor, restored.node, restored.player, restored.weapons, restored.armor, restored.inv, restored.cds, restored.lastRareSeen, restored.orbBagBonus, enemiesToSave(restored), null, null, runExtraOf(restored));
     setG(restored);
+    gRef.current = restored;
   }
 
   // ボスを倒した。最後のボスなら踏破、そうでなければ休息(回復+強化を1つ選ぶ)へ。
@@ -4568,6 +4677,9 @@ export default function KiriwatariNoMori() {
 
   // ボスラッシュの終了(全ボス撃破 or 力尽きた)。倒した数に応じた精の結晶を受け取り、中断データを消す。
   function finishRush(st, cleared) {
+    // 二重の終了を弾く(すでに結果の画面なら、結晶をもう一度渡さない)。下で gRef.current を
+    // 結果の画面に合わせるので、同一ティック内の2回目はここで止まる。
+    if (gRef.current?.phase === "rushOver") return;
     bumpSeq();
     // 保存待ちの古い状態が、消したあとに書き戻されないようにする
     if (saveRunTimerRef.current) { clearTimeout(saveRunTimerRef.current); saveRunTimerRef.current = null; }
@@ -5257,6 +5369,14 @@ export default function KiriwatariNoMori() {
       // 章ごとの到達回数(ボス討伐)を Firebase の「イベント」一覧だけで階層別に数えられるよう、
       // 階層ごとに別名のイベントとして送る(weapon_boss_kill と同じタイミング)。
       try { window.webkit?.messageHandlers?.progress?.postMessage({ event: "boss_kill_stage", stage }); } catch (_) {}
+      // 主に勝ったとき: それまで何回負けたか・どれだけ余裕があったか(boss_loss と対で、壁の前の「加護」を決める計測)
+      trackReward("boss_win", {
+        stage,
+        lossN: (metaRef.current.bossLosses || {})[stage] || 0,
+        hpPct: Math.round((st.player.hp / Math.max(1, maxHpOf(st, metaRef.current))) * 100),
+        turns: st.turn || 1,
+        first: stage >= checkpointBefore,
+      });
       if (stage >= 10) {
         // 百層踏破 — エンディング。所持品は全て次の生へ持ち越せるが、次の生が実際に
         // 保持できる上限(武器スロット+防具3+袋の最大数)は超えられないため、価値の高い順に切り詰める。
@@ -5334,6 +5454,8 @@ export default function KiriwatariNoMori() {
   // 死亡確定処理(復活オファーを断った/広告に失敗した場合もここを通る)
   function finalizeDeath(stFainted) {
     bumpSeq(); // 進行中の非同期シーケンスを無効化(S2-2)
+    // 倒れた画面の「最深を更新!」用。更新の前の最深と比べる(表示だけ。保存しない)
+    const prevBest = metaRef.current.bestFloor || 1;
     const m2 = updateMeta((m) => ({ ...m, deaths: m.deaths + 1, bestFloor: Math.max(m.bestFloor, stFainted.floor) }));
     // 進行度をFirebaseに記録(死亡=到達フロア)
     // 死因として、死亡時に残っていた先頭の敵を記録する(とどめを刺した敵とは限らない)
@@ -5345,6 +5467,23 @@ export default function KiriwatariNoMori() {
         poisoned: (stFainted.player?.poison || 0) > 0, revived: !!stFainted.reviveUsed,
       });
     } catch (_) {}
+    // 章の主に負けたとき: どれだけ届かなかったかを送る(壁の前の「加護」の効果量を決めるための計測)。
+    // ボスラッシュは対象外。主が倒された後に取り巻きだけに負けた場合も対象外。
+    const bossFoe = (stFainted.enemies || []).find((e) => e.boss && e.hp > 0);
+    if (bossFoe && !stFainted.rush) {
+      const stage = stageOf(stFainted.floor) + 1;
+      const m3 = updateMeta((m) => ({ ...m, bossLosses: { ...(m.bossLosses || {}), [stage]: ((m.bossLosses || {})[stage] || 0) + 1 } }));
+      trackReward("boss_loss", {
+        stage,
+        bossHp: Math.round((bossFoe.hp / Math.max(1, bossFoe.maxHp)) * 100),
+        maxHp: maxHpOf(stFainted, m3),
+        def: armorDef(stFainted, m3),
+        atk: Math.max(0, ...(stFainted.weapons || []).filter(Boolean).map((w) => w.atk || 0)),
+        turns: stFainted.turn || 1,
+        lossN: m3.bossLosses[stage],
+        revived: !!stFainted.reviveUsed,
+      });
+    }
     // 初めての冒険(1回目の死亡)で何層まで行けたか。序盤の離脱を調べるための計測
     if (m2.deaths === 1) {
       try { window.webkit?.messageHandlers?.progress?.postMessage({ event: "first_death", floor: stFainted.floor, stage: stageOf(stFainted.floor) + 1 }); } catch (_) {}
@@ -5353,7 +5492,18 @@ export default function KiriwatariNoMori() {
     saveDeadRun(stFainted.floor, stFainted.weapons, stFainted.armor, stFainted.inv, stFainted.orbBagBonus || 0, stFainted.orbSlotBonus || 0);
     setSavedRun(null);
     const effSlots = m2.slots + (stFainted.orbSlotBonus || 0);
-    setG({ ...stFainted, phase: "dead", pick: recommendPick(stFainted, effSlots), effSlots, rebirthStage: Math.min(m2.checkpoint || 1, 10) - 1 });
+    const dead = { ...stFainted, phase: "dead", pick: recommendPick(stFainted, effSlots), effSlots, rebirthStage: Math.min(m2.checkpoint || 1, 10) - 1, deathNewBest: stFainted.floor > prevBest };
+    setG(dead);
+    gRef.current = dead; // 同一ティック内のもう1回の「あきらめる」が、案内の画面のままと見ないように
+  }
+
+  // 復活の案内の「あきらめる」。案内の画面のままのときだけ通す(連打ガード)。以前は描画時の g を
+  // そのまま渡していて、同時に2回押すと2回とも通り、ボスラッシュでは精の結晶が2回分入っていた。
+  function giveUpRevive() {
+    const s0 = gRef.current;
+    if (!s0 || s0.phase !== "reviveOffer" || s0.rewardAdPending) return;
+    if (s0.rush) finishRush(s0, false);
+    else finalizeDeath(s0);
   }
 
   /* ---------- 敵の行動 ---------- */
@@ -5885,8 +6035,30 @@ export default function KiriwatariNoMori() {
     ns.inv = [...ns.inv, item];
     return { ...ns, full: false };
   }
+  // 袋がいっぱいで防具を拾えないとき、その場で今の防具と取り替える純関数。
+  // 外した防具は捨てずに戦利品の列へ置く(拾い直せる)。全部拾う(takeAllPure)では使わず、
+  // プレイヤーがその防具を1つ選んで押したときだけ。HP の増減は equipItem と同じく両方向に反映する。
+  function swapArmorFromDropPure(s, item) {
+    if (!s.drops.some((d) => d.id === item.id)) return s; // 多重タップで先に処理済み
+    if (item.kind !== "armor") return s;
+    const old = s.armor[item.slot];
+    if (!old) return s;
+    if (isItemProtected(old)) return s; // ロック中の防具は地面に置かない(置いて進むと失うため)
+    const hpDiff = (item.hp || 0) - (old.hp || 0);
+    if (s.player.hp + hpDiff < 1) return s; // 付け替えで倒れる場合はしない(equipItem と同じ)
+    const picked = autoLockItem(item, metaRef.current);
+    let ns = {
+      ...s,
+      armor: { ...s.armor, [item.slot]: picked },
+      drops: s.drops.map((d) => (d.id === item.id ? old : d)), // 同じ位置に今の防具を置く
+      full: false,
+    };
+    ns.player = { ...ns.player, hp: Math.max(1, Math.min(maxHpOf(ns), ns.player.hp + hpDiff)) };
+    return pushLog(ns, `${old.name}を外して置き、${picked.name}を身につけた。`);
+  }
   const takeDrop = (item) => {
-    const ns = takeDropPure(gRef.current, item);
+    let ns = takeDropPure(gRef.current, item);
+    if (ns.full && item.kind === "armor") ns = swapArmorFromDropPure(ns, item);
     setG(ns);
     scheduleSaveRun(ns);
   };
@@ -5969,8 +6141,10 @@ export default function KiriwatariNoMori() {
       const cur = st.armor[item.slot];
       if (!cur) return { text: "未装備の部位!", up: true };
       const dd = item.def - cur.def, dh = item.hp - cur.hp;
-      if (dd > 0 || dh > 0) return { text: `↑ 防 ${dd >= 0 ? "+" : ""}${dd} / HP ${dh >= 0 ? "+" : ""}${dh}`, up: dd + dh > 0 };
-      return { text: `↓ 防 ${dd} / HP ${dh}`, down: true };
+      // 袋がいっぱいでも、押せば今の防具と取り替えられる(外した防具は戦利品の列に置く)ことを添える
+      const swap = st.drops?.some((d) => d.id === item.id) && st.inv.length >= invCap && !isItemProtected(cur) && st.player.hp + (item.hp || 0) - (cur.hp || 0) >= 1 ? " ・押すと取り替え" : "";
+      if (dd > 0 || dh > 0) return { text: `↑ 防 ${dd >= 0 ? "+" : ""}${dd} / HP ${dh >= 0 ? "+" : ""}${dh}${swap}`, up: dd + dh > 0 };
+      return { text: `↓ 防 ${dd} / HP ${dh}${swap}`, down: true };
     }
     return null;
   }
@@ -6056,8 +6230,12 @@ export default function KiriwatariNoMori() {
     return Array.from({ length: max }, (_, i) => i); // 0-based: 0=第1章 … max-1=最新到達章
   }
   async function rebirth() {
-    bumpSeq(); // 進行中の非同期シーケンスを無効化(S2-2)
     const s = gRef.current;
+    // 連打ガード: 死亡画面のままのときだけ通す。2回目の呼び出しは下で同期的に更新した
+    // gRef.current(新しい旅)を見て弾かれる。以前はこのガードも gRef の更新も無く、
+    // 「生まれ変わる」を同時に2回押すと、継承に選んだ宝樹の雫が精の結晶へ2回変換されていた。
+    if (!s || s.phase !== "dead") return;
+    bumpSeq(); // 進行中の非同期シーケンスを無効化(S2-2)
     const all = [...s.weapons.filter(Boolean), ...Object.values(s.armor).filter(Boolean), ...s.inv];
     const picked = all.filter((x) => s.pick.includes(x.id));
     // 宝樹の雫はアイテムとしてそのまま持ち越さず、選んだ時点で精の結晶へ自動変換する。
@@ -6093,6 +6271,7 @@ export default function KiriwatariNoMori() {
     const first = enterNode(base);
     saveRun(first.floor, first.node, first.player, first.weapons, first.armor, first.inv, first.cds, first.lastRareSeen, first.orbBagBonus, first.enemies, null, null, runExtraOf(first));
     setG(first);
+    gRef.current = first; // 同一ティック内のもう1回の呼び出しが、死亡画面のままと見ないように
     // 継承品はこの旅へ渡した時点で meta 上は消費済みにする。残しておくと、中断して
     // タイトルへ戻り再度始めるたびに同じ継承品が何度でも手に入ってしまう(無限増殖)。
     // metaRef.current を土台にする(直前の enterNode が seen を更新している可能性があるため)。
@@ -6219,7 +6398,7 @@ export default function KiriwatariNoMori() {
         <StageBackdrop floor={1} />
         <div className="kw-vignette" />
         <button className="kw-btn ghost" style={{ position: "fixed", top: "calc(14px + env(safe-area-inset-top))", right: 16, zIndex: 10, padding: "6px 10px" }}
-          onClick={() => setG((s) => ({ ...s, settingsOpen: true }))}>
+          onClick={() => { logFirstTitle("settings"); setG((s) => ({ ...s, settingsOpen: true })); }}>
           <Settings size={16} />
         </button>
         <div className="kw-title">
@@ -6233,14 +6412,14 @@ export default function KiriwatariNoMori() {
           {!meta.everHadWeapon && (
             <div style={{ width: "100%", maxWidth: 480, marginTop: 6 }}>
               <div style={{ fontSize: 12, color: "var(--mist)", letterSpacing: ".3em", marginBottom: 8, textAlign: "center" }}>はじめの武器を選ぶ</div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, justifyContent: "center" }}>
+              <div className="kw-starter">
                 {["dagger", "axe", "bow", "staff"].map((type) => {
                   const t = WEAPON_TYPES[type];
                   const sel = startWeapon === type;
                   return (
                     <button key={type}
                       className={`kw-panel kw-wcard ${sel ? "selected" : ""}`}
-                      style={{ width: 110, padding: "8px 10px", flex: "0 0 auto" }}
+                      style={{ width: 110, height: "auto", minHeight: 58, padding: "8px 10px", flex: "0 0 auto" }}
                       onClick={() => setStartWeapon(type)}>
                       <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                         <AssetIcon assetId={t.asset} size={16} color={sel ? "var(--hotaru)" : "var(--mist)"} />
@@ -6284,7 +6463,7 @@ export default function KiriwatariNoMori() {
           {!savedRun && (
             <div style={{ display: "flex", gap: 8, marginTop: 8, justifyContent: "center" }}>
               <button className="kw-btn primary" style={{ padding: "13px 32px", fontSize: 14 }}
-                onClick={() => startRun()}>
+                onClick={() => { logFirstTitle("forest"); startRun(); }}>
                 {meta.checkpoint > 1 ? `第${Math.min(meta.checkpoint, 10)}章から続ける` : "森 へ 入 る"}
               </button>
               {meta.checkpoint > 1 && (
@@ -6324,7 +6503,7 @@ export default function KiriwatariNoMori() {
               <button className="kw-btn ghost" style={{ padding: "10px 28px", position: "relative",
                 borderColor: "rgba(232,180,74,.5)", color: "var(--hotaru)",
                 textAlign: "center", lineHeight: 1.5 }}
-                onClick={() => { setShowEventBanner(false); setG({ screen: "event", event: { phase: "intro" } }); }}>
+                onClick={() => { logFirstTitle("shrine"); setShowEventBanner(false); setG({ screen: "event", event: { phase: "intro" } }); }}>
                 {eventStatus(meta).period.named && (
                   <div style={{ fontSize: 11.5, opacity: 0.75, letterSpacing: ".1em" }}>🎉 {eventStatus(meta).period.name}</div>
                 )}
@@ -6361,10 +6540,12 @@ export default function KiriwatariNoMori() {
               onClick={writeReview}>
               ★ レビューする
             </button>
+            {!isAndroid() && (
             <button className="kw-btn ghost" style={{ fontSize: 12, padding: "6px 16px", opacity: .65 }}
               onClick={() => openURL(DEVELOPER_URL)}>
               他のアプリも見る
             </button>
+            )}
           </div>
         </div>
         {/* 章選択 — 背景が透けて見えるよう半透明 */}
@@ -6756,7 +6937,7 @@ export default function KiriwatariNoMori() {
             openURL={openURL}
             manageConsent={manageConsent} consentApplicable={consentApplicable}
             meta={meta} toggleMetaFlag={toggleMetaFlag}
-            debugDevice={debugDevice} debugReview={writeReview} debugResetReview={debugResetReview}
+            debugDevice={debugDevice} debugAdsOff={debugAdsOff} toggleDebugAdsOff={toggleDebugAdsOff} debugReview={writeReview} debugResetReview={debugResetReview}
             eventPreview={eventPreview} previewEvent={previewEvent}
             cssClass=""
           />
@@ -6788,7 +6969,7 @@ export default function KiriwatariNoMori() {
               <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
                 <button className="kw-btn ghost" style={{ padding: "9px 18px", fontSize: 13,
                   borderColor: "rgba(232,180,74,.5)", color: "var(--hotaru)" }}
-                  onClick={() => { setShowEventBanner(false); setG({ screen: "event", event: { phase: "intro" } }); }}>
+                  onClick={() => { logFirstTitle("shrine_banner"); setShowEventBanner(false); setG({ screen: "event", event: { phase: "intro" } }); }}>
                   祠 へ 行 く
                 </button>
                 <button className="kw-btn ghost" style={{ padding: "9px 18px", fontSize: 13 }}
@@ -6869,7 +7050,7 @@ export default function KiriwatariNoMori() {
                 朝・昼・夜に1回ずつ挑戦できます。<br />
                 金枝の古精を捕まえると宝樹の雫が1つもらえ、<br />
                 精の結晶か継承枠に変えられます。
-                {rewardAdUsesLeft(meta) > 0 && <><br />広告を見ると、雫が2つになります。</>}
+                {rewardAdUsesLeft(meta) > 0 ? <><br />広告を見ると、雫が2つになります。</> : <><br /><span data-ad-used-up style={{ fontSize: 12, color: "var(--paper-dim)" }}>{REWARD_AD_USED_UP_TEXT}</span></>}
               </div>
               {/* 今日の時間表 */}
               <div className="kw-shrine-table" style={{ marginTop: 14, textAlign: "left", border: "1px solid rgba(157,180,166,.18)", borderRadius: 8, overflow: "hidden" }}>
@@ -6892,7 +7073,7 @@ export default function KiriwatariNoMori() {
                   );
                 })}
               </div>
-              <div style={{ fontSize: 11, color: "var(--paper-dim)", marginTop: 6 }}>時刻は日本時間。5:00 で日付が変わります。<br />報酬2倍の広告は、ほかの広告と合わせて1日5回までです。</div>
+              <div style={{ fontSize: 11, color: "var(--paper-dim)", marginTop: 6 }}>時刻は日本時間。5:00 で日付が変わります。<br />報酬2倍の広告は、ほかの広告と合わせて1日{REWARD_AD_DAILY_LIMIT}回までです({REWARD_AD_RESET_NOTE})。</div>
               {est.period.featuredApp && (
                 <div style={{ marginTop: 14, textAlign: "left" }}>
                   <div style={{ fontSize: 11.5, color: "var(--mist)", marginBottom: 6, textAlign: "center" }}>{est.period.featuredNote}</div>
@@ -6977,6 +7158,12 @@ export default function KiriwatariNoMori() {
                   onClick={() => requestRewardAd("eventDew")}>
                   {adPending ? "広告を読み込み中…（15秒ほどかかります）" : `広告を見て報酬を2倍にする（本日あと${rewardAdUsesLeft(meta)}回）`}
                 </button>
+              )}
+              {canAd && !adPending && (
+                <div style={{ textAlign: "center", fontSize: 11.5, color: "var(--paper-dim)", marginTop: 4 }}>{REWARD_AD_RESET_NOTE}</div>
+              )}
+              {!ev.adClaimed && !ev.reward2x && rewardAdUsesLeft(meta) <= 0 && (
+                <div data-ad-used-up style={{ textAlign: "center", fontSize: 12, color: "var(--paper-dim)", marginBottom: 12, lineHeight: 1.75 }}>{REWARD_AD_USED_UP_TEXT}</div>
               )}
               {!ev.adClaimed && !ev.reward2x && rewardAdFailNote({ marginTop: 8 })}
               {canAd && (
@@ -7186,6 +7373,9 @@ export default function KiriwatariNoMori() {
                       <WeaponPressNote drops={g.drops} />
                     </div>}
                 {dewRetry}
+                {g.drops.some((d) => d.itemId === "dew") && !g.dewAdClaimed && rewardAdUsesLeft(meta) <= 0 && (
+                  <div data-ad-used-up style={{ fontSize: 12, color: "var(--paper-dim)", marginTop: 10, lineHeight: 1.75 }}>{REWARD_AD_USED_UP_TEXT}</div>
+                )}
                 {bagOverNow > 0 && <div className="kw-notice" style={{ marginTop: 12 }}>{bagOverText(bagOverNow)}</div>}
                 <div className="kw-actions sticky" style={{ justifyContent: "center" }}>
                   <button className="kw-btn ghost" disabled={!!g.rewardAdPending || bagOverNow > 0} onClick={tryProceed}>先へ進む →</button>
@@ -7235,6 +7425,9 @@ export default function KiriwatariNoMori() {
                 )}
                 {g.full && g.inv.length >= invCap && <div className="kw-notice">袋がいっぱいで拾えませんでした。「袋」から不要な物を捨てるか、置いて進みましょう。</div>}
                 {dewRetry}
+                {g.drops.some((d) => d.itemId === "dew") && !g.dewAdClaimed && rewardAdUsesLeft(meta) <= 0 && (
+                  <div data-ad-used-up style={{ fontSize: 12, color: "var(--paper-dim)", marginTop: 10, lineHeight: 1.75 }}>{REWARD_AD_USED_UP_TEXT}</div>
+                )}
                 {bagOverNow > 0 && <div className="kw-notice" style={{ marginTop: 12 }}>{bagOverText(bagOverNow)}</div>}
                 <div className="kw-actions sticky" style={{ justifyContent: "center" }}>
                   {g.drops.length > 0 && <button className="kw-btn ghost" onClick={takeAllDrops}>全部拾う</button>}
@@ -7704,7 +7897,7 @@ export default function KiriwatariNoMori() {
                   disabled={!!g.rewardAdPending} onClick={() => requestRewardAd("rushCrystal")}>
                   {g.rewardAdPending === "rushCrystal" ? "広告を読み込み中…" : `動画を見て、結晶を2倍にする(+${Math.max(1, Math.ceil(g.rushResult.crystals * RUSH.adCrystalPct))}個)`}
                 </button>
-                <div style={{ fontSize: 11.5, color: "var(--paper-dim)", marginTop: 4 }}>本日あと{rewardAdUsesLeft(meta)}回</div>
+                <div style={{ fontSize: 11.5, color: "var(--paper-dim)", marginTop: 4 }}>{rewardAdLeftText(meta)}</div>
                 {rewardAdFailNote({ marginTop: 6 })}
               </div>
             )}
@@ -7729,7 +7922,7 @@ export default function KiriwatariNoMori() {
                 <>広告を見ると、HP満タンでこの場に踏みとどまれる。<br />
                   この転生で<b style={{ color: "var(--hotaru)" }}>1度だけ</b>使えます。</>
               )}<br />
-              <span style={{ fontSize: 12, color: "var(--paper-dim)" }}>本日あと{rewardAdUsesLeft(meta)}回</span>
+              <span style={{ fontSize: 12, color: "var(--paper-dim)" }}>{rewardAdLeftText(meta)}</span>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 16 }}>
               <button className="kw-btn primary" style={{ fontSize: 13 }}
@@ -7737,7 +7930,7 @@ export default function KiriwatariNoMori() {
                 {g.rewardAdPending === "revive" || g.rewardAdPending === "rushRevive" ? "広告を読み込み中…（15秒ほどかかります）" : "広告を見て復活する"}
               </button>
               <button className="kw-btn ghost" style={{ fontSize: 13 }}
-                disabled={!!g.rewardAdPending} onClick={() => (g.rush ? finishRush(g, false) : finalizeDeath(g))}>あきらめる</button>
+                disabled={!!g.rewardAdPending} onClick={giveUpRevive}>あきらめる</button>
             </div>
             {rewardAdFailNote({ marginTop: 10 })}
           </div>
@@ -7752,6 +7945,11 @@ export default function KiriwatariNoMori() {
         <div className="kw-overlay">
           <div className="kw-panel kw-sheet">
             <h2 style={{ color: "var(--danger)" }}>旅人は倒れた</h2>
+            {/* 今回たどり着いた層と、これまでの最深。最深を越えたら「最深を更新!」(表示だけ。報酬なし) */}
+            <div className="kw-death-depth" style={{ textAlign: "center", fontSize: 13, color: "var(--mist)", margin: "2px 0 8px" }}>
+              今回 <b style={{ color: "var(--paper)" }}>{floorLabel(g.floor)}</b> ／ 最深 {floorLabel(meta.bestFloor)}
+              {g.deathNewBest && <span className="kw-death-newbest" style={{ marginLeft: 8, color: "var(--hotaru)", fontWeight: 700 }}>最深を更新!</span>}
+            </div>
             <div className="kw-sub">
               しかし魂は森を巡り、また灯りの下へ還る。<br />
               <b style={{ color: "var(--hotaru)" }}>継承枠 {g.effSlots ?? meta.slots} つ</b>まで、次の生へ持ち越す品を選べます。ロック中のアイテムは優先して選ばれますが、枠を超えた分は、ほかのアイテムと同じく持ち越せません。{(g.effSlots ?? meta.slots) > meta.slots ? <span style={{ color: "var(--hotaru)", fontSize: 11.5 }}>（宝珠+{(g.effSlots ?? meta.slots) - meta.slots}）</span> : ""}<br />
@@ -7896,21 +8094,9 @@ export default function KiriwatariNoMori() {
           <div className="kw-panel kw-sheet" style={{ maxWidth: 520, textAlign: "left" }}>
             <h2 style={{ letterSpacing: ".2em" }}>森へようこそ</h2>
             <div className="kw-sub" style={{ fontSize: 14, lineHeight: 1.95, marginTop: 8, color: "var(--paper)" }}>
-              <b style={{ color: "var(--hotaru)" }}>■ 攻撃</b><br />
-              下の<b>武器</b>アイコンをタップします。<br />
-              単体攻撃は、続けて敵をタップします。<br />
-              全体攻撃(本・楽器)は、すぐ発動します。<br />
-              長押しすると、武器の詳細が出ます。<br />
-              <b style={{ color: "var(--hotaru)" }}>■ 弱点</b><br />
-              武器には <b>斬・突・打・魔・音</b> の属性があります。<br />
-              「<b style={{ color: "var(--hotaru)" }}>弱点をつける!</b>」と出た敵には、ダメージが1.6倍になります。<br />
-              耐性のある敵には、0.5倍です。<br />
-              <b style={{ color: "var(--hotaru)" }}>■ 守りと回復</b><br />
-              <b>防御</b>を押すと、次に受けるダメージが半分になります。<br />
-              <b>袋</b>から、回復アイテムも使えます(1ターン使います)。<br />
-              <b style={{ color: "var(--hotaru)" }}>■ 倒れても</b><br />
-              選んだ装備は、次の旅に引き継げます。<br />
-              到達した章から、やり直せます。
+              下の<b>武器</b>を押して、<b>敵</b>を押すと攻撃します。<br />
+              「<b style={{ color: "var(--hotaru)" }}>弱点をつける!</b>」と出た敵には、大きなダメージになります。<br />
+              倒れても、選んだ装備は次の旅に引き継げます。
             </div>
             <div className="kw-actions" style={{ justifyContent: "center" }}>
               <button className="kw-btn primary" style={{ padding: "10px 30px" }} onClick={() => setG((s) => ({ ...s, coach: false }))}>はじめる</button>
@@ -8023,7 +8209,7 @@ export default function KiriwatariNoMori() {
             <h3 style={{ color: "var(--hotaru)", letterSpacing: ".2em", margin: "8px 0 4px", fontSize: 16 }}>宝 樹 の 雫</h3>
             <div style={{ fontSize: 13, color: "var(--mist)", lineHeight: 1.9, marginBottom: 16 }}>
               広告を視聴すると、<br />雫をもう1個もらえます。<br />
-              <span style={{ fontSize: 12, color: "var(--paper-dim)" }}>本日あと{rewardAdUsesLeft(meta)}回</span>
+              <span style={{ fontSize: 12, color: "var(--paper-dim)" }}>{rewardAdLeftText(meta)}</span>
             </div>
             <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
               {/* 押してもこの画面は閉じない: 読み込み中の表示を出し続け、結果(成功/失敗)が届いてから閉じる */}
@@ -8106,7 +8292,7 @@ export default function KiriwatariNoMori() {
           openURL={openURL}
           manageConsent={manageConsent} consentApplicable={consentApplicable}
           meta={meta} toggleMetaFlag={toggleMetaFlag}
-            debugDevice={debugDevice} debugReview={writeReview} debugResetReview={debugResetReview}
+            debugDevice={debugDevice} debugAdsOff={debugAdsOff} toggleDebugAdsOff={toggleDebugAdsOff} debugReview={writeReview} debugResetReview={debugResetReview}
             eventPreview={eventPreview} previewEvent={previewEvent}
           cssClass="top"
         />

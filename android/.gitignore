@@ -1,0 +1,12 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+# Firebase の設定(Firebase のコンソールから取る。iOS の GoogleService-Info.plist に当たる)
+app/google-services.json
+# アップロード鍵と、その場所・パスワード
+*.jks
+*.keystore
+keystore.properties
