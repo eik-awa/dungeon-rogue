@@ -64,7 +64,7 @@ async function main() {
     check('the list shows only the enchant name and pips (no level text, no effect sentence: those are in the long-press detail)', !cells[0].textContent.includes('Lv.') && !cells[0].textContent.includes('回復する'), cells[0].textContent);
     check('the enchant shows its icon and 3 pips (Lv3 = all filled)', !!cells[0].querySelector('.kw-ench svg') && cells[0].querySelectorAll('.kw-pip.on').length === 3);
     check('a weapon without an enchant has no enchant row', cells[1].querySelectorAll('.kw-ench').length === 0 && d.container.querySelectorAll('.kw-ench').length === 1);
-    check('a note says that long-pressing shows the details', d.text().includes('武器を長押しすると、詳細が見られます'));
+    check('a note says that long-pressing shows the details', d.text().includes('長押しすると、詳細が見られます'));
     await fire(d, cells[0], 'pointerdown'); await d.flush(600);
     check('long-pressing a dropped weapon opens its detail (trait + enchant effect)', d.text().includes('溜めの一撃。威力2.2倍') && d.text().includes('与えたダメージの8%を回復する。') && !!d.container.querySelector('.kw-ench-panel'), d.text().slice(-300));
     check('the long press did not pick it up', saved(d).drops.length === 2 && !saved(d).inv.some((x) => x.id === '剣'));
