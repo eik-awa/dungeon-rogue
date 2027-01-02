@@ -5820,6 +5820,16 @@ export default function KiriwatariNoMori() {
       weapons: s0.weapons.map(flip),
       armor: Object.fromEntries(Object.entries(s0.armor).map(([k, v]) => [k, flip(v)])),
     };
+    if (s0.phase === "dead") {
+      // 継承の画面: ロックした品は、枠が空いていればそのまま選ぶ。死亡セーブは scheduleSaveRun の対象外なので直接保存する
+      const slots = s0.effSlots ?? metaRef.current.slots;
+      ns.lockNoteId = null;
+      if (!item.locked && !s0.pick.includes(item.id) && s0.pick.length < slots) ns.pick = [...s0.pick, item.id];
+      setG(ns);
+      gRef.current = ns;
+      saveDeadRun(ns.floor, ns.weapons, ns.armor, ns.inv, ns.orbBagBonus || 0, ns.orbSlotBonus || 0);
+      return;
+    }
     setG(ns);
     scheduleSaveRun(ns);
   }
@@ -6211,17 +6221,25 @@ export default function KiriwatariNoMori() {
       .sort((a, b) => b[1] - a[1])
       .slice(0, slots).map(([it]) => it.id);
   }
-  // 選んだ品を外すのは2回押したときだけ。1回目は「もう一度押すと外れます」と出すだけにする。
+  // ロック中の品は、選んだあと押しても外れない(袋でロック中の品を捨てられないのと同じ)。外すには先に鍵を解く。
   // 誤タップで武器が外れたまま「生まれ変わる」を押し、その武器を失うことがあったため(レビューの要望)。
-  // unpickArmId は画面の中だけの一時的な状態で、保存しない。
+  // ロックしていない品は今までどおり1回で外れる。lockNoteId は案内を出すためだけの一時的な状態で、保存しない。
   function togglePick(item) {
     setG((s) => {
       if (s.pick.includes(item.id)) {
-        if (s.unpickArmId !== item.id) return { ...s, unpickArmId: item.id };
-        return { ...s, pick: s.pick.filter((x) => x !== item.id), unpickArmId: null };
+        if (allOwned(s).find((x) => x.id === item.id)?.locked) return { ...s, lockNoteId: item.id };
+        return { ...s, pick: s.pick.filter((x) => x !== item.id), lockNoteId: null };
       }
       const pick = s.pick.length < (s.effSlots ?? meta.slots) ? [...s.pick, item.id] : s.pick;
-      return { ...s, pick, unpickArmId: null };
+      return { ...s, pick, lockNoteId: null };
+    });
+  }
+  // 「全て外す」。ロック中の品は残し、残ったときは案内を出す。
+  function clearPick() {
+    setG((s) => {
+      const lockedIds = new Set(allOwned(s).filter((x) => x.locked).map((x) => x.id));
+      const pick = s.pick.filter((id) => lockedIds.has(id));
+      return { ...s, pick, lockNoteId: pick[0] ?? null };
     });
   }
   // 死亡時点で選べる転生先ステージ(既踏破済みの章のみ)。既定は現在のチェックポイント。
@@ -7941,6 +7959,7 @@ export default function KiriwatariNoMori() {
       {g.phase === "dead" && (() => {
         const stageOptions = rebirthStageOptions(meta);
         const chosenStage = stageOptions.includes(g.rebirthStage) ? g.rebirthStage : stageOptions[stageOptions.length - 1];
+        const lockNote = !!g.lockNoteId && allOwned(g).some((x) => x.id === g.lockNoteId && x.locked);
         return (
         <div className="kw-overlay">
           <div className="kw-panel kw-sheet">
@@ -7952,7 +7971,7 @@ export default function KiriwatariNoMori() {
             </div>
             <div className="kw-sub">
               しかし魂は森を巡り、また灯りの下へ還る。<br />
-              <b style={{ color: "var(--hotaru)" }}>継承枠 {g.effSlots ?? meta.slots} つ</b>まで、次の生へ持ち越す品を選べます。ロック中のアイテムは優先して選ばれますが、枠を超えた分は、ほかのアイテムと同じく持ち越せません。{(g.effSlots ?? meta.slots) > meta.slots ? <span style={{ color: "var(--hotaru)", fontSize: 11.5 }}>（宝珠+{(g.effSlots ?? meta.slots) - meta.slots}）</span> : ""}<br />
+              <b style={{ color: "var(--hotaru)" }}>継承枠 {g.effSlots ?? meta.slots} つ</b>まで、次の生へ持ち越す品を選べます。右上の鍵でロックした品は優先して選ばれ、押しても外れません。枠を超えた分は、ロック中でも持ち越せません。{(g.effSlots ?? meta.slots) > meta.slots ? <span style={{ color: "var(--hotaru)", fontSize: 11.5 }}>（宝珠+{(g.effSlots ?? meta.slots) - meta.slots}）</span> : ""}<br />
               精の結晶: <b style={{ color: "var(--hotaru)" }}>{meta.dewBank || 0}</b> 個。スキルツリーで永続スキルを習得できます。<br />
               <span style={{ fontSize: 12 }}>宝樹の雫は持ち越せません。選ぶとその場で精の結晶に変わります。</span>
             </div>
@@ -7976,10 +7995,17 @@ export default function KiriwatariNoMori() {
                 const isDewItem = it.kind === "item" && it.itemId === "dew";
                 const picked = g.pick.includes(it.id);
                 return (
-                  <ItemCell key={it.id} item={it} picked={picked} onClick={() => togglePick(it)}
-                    actionLabel={isDewItem
-                      ? (picked ? "✓ 結晶にする" : "タップで結晶化")
-                      : (picked ? (it.locked ? "🔒✓ 持っていく" : "✓ 持っていく") : (it.locked ? "🔒 タップで選ぶ" : "タップで選ぶ"))} />
+                  <div key={it.id} className="kw-eqwrap">
+                    <ItemCell item={it} picked={picked} onClick={() => togglePick(it)}
+                      actionLabel={isDewItem
+                        ? (picked ? "✓ 結晶にする" : "タップで結晶化")
+                        : (picked ? "✓ 持っていく" : "タップで選ぶ")} />
+                    <button className={`kw-btn kw-eqlock ${it.locked ? "primary" : "ghost"}`}
+                      aria-label={it.locked ? "ロックを解除" : "ロックする"}
+                      onClick={(e) => { e.stopPropagation(); toggleLock(it); }}>
+                      {it.locked ? <Lock size={14} /> : <LockOpen size={14} />}
+                    </button>
+                  </div>
                 );
               })}
             </div>
@@ -7991,24 +8017,20 @@ export default function KiriwatariNoMori() {
               </div>
             )}
             <div className="kw-actions sticky">
-              {(() => {
-                const armed = g.unpickArmId && g.pick.includes(g.unpickArmId) ? allOwned(g).find((x) => x.id === g.unpickArmId) : null;
-                return armed ? (
-                  <div data-unpick-arm style={{ alignSelf: "center", fontSize: 12.5, color: "var(--danger)", marginRight: "auto", textAlign: "left" }}>
-                    もう一度押すと「{armed.name}」を外します
-                  </div>
-                ) : (
-                  <div style={{ alignSelf: "center", fontSize: 13, color: g.pick.length >= (g.effSlots ?? meta.slots) ? "var(--hotaru)" : "var(--mist)", marginRight: "auto" }}>
-                    選択 {g.pick.length} / {g.effSlots ?? meta.slots}
-                  </div>
-                );
-              })()}
+              {lockNote && (
+                <div data-lock-note style={{ flexBasis: "100%", fontSize: 12.5, color: "var(--hotaru)", textAlign: "left" }}>
+                  ロック中の品は外れません（右上の鍵で解除）
+                </div>
+              )}
+              <div style={{ alignSelf: "center", fontSize: 13, color: g.pick.length >= (g.effSlots ?? meta.slots) ? "var(--hotaru)" : "var(--mist)", marginRight: "auto" }}>
+                選択 {g.pick.length} / {g.effSlots ?? meta.slots}
+              </div>
               {(meta.dewBank || 0) > 0 && (
                 <button className="kw-btn ghost" onClick={() => setG((s) => ({ ...s, skillTree: true }))}>
                   <Sparkles size={11} style={{ display: "inline", marginRight: 4 }} />スキルツリー ({meta.dewBank}個)
                 </button>
               )}
-              <button className="kw-btn ghost" onClick={() => setG((s) => ({ ...s, pick: [], unpickArmId: null }))}>全て外す</button>
+              <button className="kw-btn ghost" onClick={clearPick}>全て外す</button>
               <button className="kw-btn primary" onClick={rebirth}>
                 {g.pick.length > 0 ? `${g.pick.length}点と共に、生まれ変わる` : "何も持たずに、生まれ変わる"}
               </button>
