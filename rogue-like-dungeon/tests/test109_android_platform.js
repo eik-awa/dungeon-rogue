@@ -44,7 +44,7 @@ async function main() {
     let d = await title(null);
     check('iOS: the title has 「他のアプリも見る」', !!d.findButtonContaining('他のアプリも見る'));
     await settings(d);
-    check('iOS: settings lists the other apps', d.text().includes('ほかのアプリ') && d.container.querySelectorAll('.kw-other-app').length === 3);
+    check('iOS: settings lists the other apps', d.text().includes('ほかのアプリ') && d.container.querySelectorAll('.kw-other-app').length === 4);
 
     // Android
     d = await title('android');

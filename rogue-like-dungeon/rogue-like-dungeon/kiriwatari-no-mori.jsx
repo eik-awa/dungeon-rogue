@@ -2381,10 +2381,10 @@ function WeaponBrief({ w, withType }) {
   );
 }
 
-/* 拾う武器があるときだけ、長押しで詳細が見られることを知らせる(グリッドの最後に全幅で置く) */
+/* 拾う武器があるときだけ、長押しで詳細が見られることを知らせる(グリッドの最後に全幅で置く。防具・道具も長押しできるが、案内の出る場面は増やさない) */
 function WeaponPressNote({ drops }) {
   if (!drops.some((d) => d.kind === "weapon")) return null;
-  return <div className="kw-sub" style={{ gridColumn: "1 / -1", fontSize: 11.5, textAlign: "center" }}>武器を長押しすると、詳細が見られます。</div>;
+  return <div className="kw-sub" style={{ gridColumn: "1 / -1", fontSize: 11.5, textAlign: "center" }}>長押しすると、詳細が見られます。</div>;
 }
 
 /* 戦闘の武器と敵の札のタップ。指で触ったときは、指を離した札(pointerup)でタップを決める。
@@ -2452,6 +2452,14 @@ function useLongPress(onLong) {
 }
 // 武器の詳細を開く関数(メイン画面が Provider で渡す)。ItemCell の武器は、これで長押しの詳細を開く
 const WeaponInfoContext = React.createContext(null);
+// 防具・道具の詳細を開く関数(武器と同じく、メイン画面が Provider で渡す)
+const GearInfoContext = React.createContext(null);
+
+/* 長押しだけを受ける枠(袋の道具の行の、名前と説明のところ) */
+function LongPressArea({ onLong, className, children }) {
+  const { handlers } = useLongPress(onLong);
+  return <div className={className} style={{ userSelect: "none", WebkitTouchCallout: "none" }} {...handlers}>{children}</div>;
+}
 
 /* 交代画面で、入れ替える新しい武器の概要。長押しで詳細を開く */
 function IncomingWeapon({ w, onInfo, children }) {
@@ -2603,14 +2611,47 @@ function ItemInfoSheet({ c, count, lines, onClose }) {
   );
 }
 
+/* 防具の詳細(長押しで開く)。cur は同じ部位に今つけている防具(無ければ null)。表示だけ */
+function ArmorInfoSheet({ item, cur, onClose }) {
+  const label = ARMOR_TYPES[item.slot].label;
+  const sign = (n) => (n > 0 ? `+${n}` : n < 0 ? `${n}` : "±0");
+  const worn = !!cur && cur.id === item.id;
+  return (
+    <div className="kw-overlay top" onClick={onClose}>
+      <div className="kw-panel kw-sheet kw-armor-info" style={{ maxWidth: 340, textAlign: "left" }} onClick={(e) => e.stopPropagation()}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+          <AssetIcon assetId={item.asset} size={26} color={(rarityOf(item.rarity) || RARITIES[0]).color} />
+          <RarityName item={item} />
+        </div>
+        <h2 style={{ fontSize: 18, letterSpacing: ".06em" }}>{item.name}</h2>
+        <div className="kw-sub" style={{ marginBottom: 8 }}>{label}・防御力 {item.def}・最大HP +{item.hp}</div>
+        <div className="kw-trait-box" style={{ fontSize: 13.5, lineHeight: 1.8, color: "var(--paper)" }}>
+          {worn ? <div>いま身につけています。</div>
+            : !cur ? <div>いま、{label}は身につけていません。</div>
+            : <>
+                <div className="kw-trait-cap">いまの{label}と付け替えると</div>
+                <div>防御力 {cur.def} → {item.def}({sign(item.def - cur.def)})</div>
+                <div>最大HP +{cur.hp} → +{item.hp}({sign(item.hp - cur.hp)})</div>
+                <div style={{ fontSize: 12, color: "var(--mist)" }}>いまの{label}: {cur.name}</div>
+              </>}
+        </div>
+        <div className="kw-actions">
+          <button className="kw-btn ghost" onClick={onClose}>閉じる</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // 見出しの「## 」。見出しの文字は字間を広げているので、「#」と「#」の間まで開いて「# #」に見えないよう、ここだけ字間を0にする。
 const Hash = () => <span style={{ letterSpacing: 0 }}>## </span>;
 
 function ItemCell({ item, onClick, picked, equipped, actionLabel, hint, onInfo }) {
   const r = rarityOf(item.rarity) || RARITIES[0];
-  // 武器は長押しで詳細を開く(タップは従来どおり onClick)。開き先は onInfo、無ければメイン画面の共通の詳細
+  // 長押しで詳細を開く(タップは従来どおり onClick)。開き先は onInfo、無ければメイン画面の共通の詳細
   const ctxInfo = React.useContext(WeaponInfoContext);
-  const open = item.kind === "weapon" ? (onInfo || ctxInfo) : null;
+  const ctxGear = React.useContext(GearInfoContext);
+  const open = onInfo || (item.kind === "weapon" ? ctxInfo : ctxGear);
   const { handlers, consumedLong } = useLongPress(open ? () => open(item) : null);
   const meta = item.kind === "armor"
     ? `${ARMOR_TYPES[item.slot].label}・防 ${item.def}・HP+${item.hp}`
@@ -3847,6 +3888,7 @@ export default function KiriwatariNoMori() {
   const [weaponInfoId, setWeaponInfoId] = useState(null); // 戦闘中の武器カードの長押し詳細(装備中の武器の id)
   const [infoWeapon, setInfoWeapon] = useState(null); // 報酬・袋・交代画面の武器の長押し詳細(武器そのもの)
   const [enemyInfoId, setEnemyInfoId] = useState(null); // 敵の札の長押し詳細(敵の id)
+  const [infoGear, setInfoGear] = useState(null); // 報酬・袋・継承の画面の防具・道具の長押し詳細(そのもの)
   const [itemInfoId, setItemInfoId] = useState(null); // 戦闘後の道具アイコンの長押し詳細(itemId)
   const [showEventBanner, setShowEventBanner] = useState(() => {
     return EVENT_ENABLED && eventStatus(null).period.named; // 名前の付いた期間だけ、起動時に告知する
@@ -6111,6 +6153,28 @@ export default function KiriwatariNoMori() {
   };
 
   // 装備との比較ヒント
+  // 道具の長押しの詳細の文。回復量・威力は useItem() と同じ式で、いまの最大HP・層・スキルから出す(表示だけ)
+  function itemInfoLines(id, st = g) {
+    const c = CONSUMABLES[id];
+    const lines = [c.desc];
+    if (c.kind === "heal" || c.kind === "cure") {
+      const max = maxHpOf(st);
+      lines.push(`いまの最大HP ${max} なら、${Math.round(max * c.power)}回復する。`);
+    }
+    if (id === "spore") {
+      const pct = 40 + Math.round(skillEffectTotal(meta?.skills, "sporeAtkBonus") * 100);
+      const turns = c.turns + skillEffectTotal(meta?.skills, "sporeTurnsBonus");
+      lines[0] = `${turns}ターンの間、攻撃力+${pct}%。`;
+      if (sporeBlocked(st.player, meta?.skills)) lines.push("効果が続いている間は、続けて使えません。1ターン進むと、また使えます。");
+    }
+    if (id === "berryBig") {
+      const rg = skillEffectTotal(meta?.skills, "fruitRegen");
+      if (rg > 0) lines.push(`さらに${rg}ターンの間、毎ターン最大HPの10%を回復する。`);
+    }
+    if (c.kind === "bomb") lines.push(`いまの層での威力は、敵1体あたり${bombPowerAt(st.floor)}。`, "戦闘中だけ使えます。");
+    if (c.kind === "orb" || c.kind === "metaHp") lines.push("戦闘のあとに使えます。");
+    return lines;
+  }
   function hintFor(item, st = g) {
     if (item.kind === "weapon") {
       const eq = st.weapons.filter(Boolean);
@@ -6777,7 +6841,8 @@ export default function KiriwatariNoMori() {
                     {heading("武器の詳細")}
                     <div style={{ ...guideText, color: "var(--mist)", marginBottom: 10 }}>
                       武器の一覧(宝箱・戦利品・袋・交代の画面)には、<b style={pp}>攻撃力・属性と、エンチャントの名前・段階の点</b>だけを出しています。<br />
-                      武器を<b style={pp}>長押し</b>すると、武器種の特性・効果が出るタグ・エンチャントの詳しい効果が見られます(タップは、拾う・装備などの操作です)。
+                      武器を<b style={pp}>長押し</b>すると、武器種の特性・効果が出るタグ・エンチャントの詳しい効果が見られます(タップは、拾う・装備などの操作です)。<br />
+                      防具は今の防具との差、道具は今の回復量や威力が、同じく長押しで見られます。
                     </div>
                     {heading("武器のレアエンチャント")}
                     <div style={{ ...guideText, color: "var(--mist)", marginBottom: 10 }}>
@@ -7220,6 +7285,7 @@ export default function KiriwatariNoMori() {
 
   return (
     <WeaponInfoContext.Provider value={setInfoWeapon}>
+    <GearInfoContext.Provider value={setInfoGear}>
     <div className="kw-root">
       <style>{CSS}</style>
       <StageBackdrop floor={g.floor} />
@@ -7546,18 +7612,7 @@ export default function KiriwatariNoMori() {
         const c = CONSUMABLES[itemInfoId];
         const n = g.inv.filter((x) => x.kind === "item" && x.itemId === itemInfoId).length;
         if (!c || n === 0) return null;
-        const lines = [c.desc];
-        if (itemInfoId === "spore") {
-          const pct = 40 + Math.round(skillEffectTotal(meta?.skills, "sporeAtkBonus") * 100);
-          const turns = c.turns + skillEffectTotal(meta?.skills, "sporeTurnsBonus");
-          lines[0] = `${turns}ターンの間、攻撃力+${pct}%。`;
-          if (sporeBlocked(g.player, meta?.skills)) lines.push("効果が続いている間は、続けて使えません。1ターン進むと、また使えます。");
-        }
-        if (itemInfoId === "berryBig") {
-          const rg = skillEffectTotal(meta?.skills, "fruitRegen");
-          if (rg > 0) lines.push(`さらに${rg}ターンの間、毎ターン最大HPの10%を回復する。`);
-        }
-        return <ItemInfoSheet c={c} count={n} lines={lines} onClose={() => setItemInfoId(null)} />;
+        return <ItemInfoSheet c={c} count={n} lines={itemInfoLines(itemInfoId)} onClose={() => setItemInfoId(null)} />;
       })()}
 
       {/* ---------- 敵の状態の詳細(札の長押し) ---------- */}
@@ -7674,13 +7729,13 @@ export default function KiriwatariNoMori() {
                     return (
                       <div key={id} className="kw-panel kw-stack" style={{ boxShadow: r.glow === "none" ? undefined : r.glow }}>
                         <AssetIcon assetId={c.asset} size={24} color={r.color} />
-                        <div className="kw-stack-main">
+                        <LongPressArea className="kw-stack-main" onLong={() => setInfoGear(items[0])}>
                           <div className="kw-stack-name">{c.label}<b>×{items.length}</b></div>
                           <div className="kw-stack-desc">
                             {c.desc}{c.kind === "bomb" ? `(現在の威力: 敵全体に${bombPowerAt(g.floor)})` : ""}
                             {note && <span style={{ color: "var(--hotaru)" }}> {note}</span>}
                           </div>
-                        </div>
+                        </LongPressArea>
                         <div className="kw-stack-actions">
                           <button className="kw-btn ghost" disabled={!canUse}
                             onClick={() => useOneOf(id)}>使う</button>
@@ -8238,6 +8293,11 @@ export default function KiriwatariNoMori() {
           </div>
         </div>
       )}
+      {/* ---------- 防具・道具の詳細(長押し。袋や継承の画面より手前に出すため、その後ろに置く) ---------- */}
+      {infoGear && (infoGear.kind === "armor"
+        ? <ArmorInfoSheet item={infoGear} cur={g.armor[infoGear.slot]} onClose={() => setInfoGear(null)} />
+        : <ItemInfoSheet c={CONSUMABLES[infoGear.itemId]} count={g.inv.filter((x) => x.kind === "item" && x.itemId === infoGear.itemId).length}
+            lines={itemInfoLines(infoGear.itemId)} onClose={() => setInfoGear(null)} />)}
       {/* ---------- 武器の詳細(長押し。交代先の選択画面より手前に出すため、その後ろに置く) ---------- */}
       {infoWeapon && <WeaponInfoSheet w={infoWeapon} cd={0} onClose={() => setInfoWeapon(null)} />}
       {weaponInfoId && (() => {
@@ -8319,6 +8379,7 @@ export default function KiriwatariNoMori() {
         </div>
       )}
     </div>
+    </GearInfoContext.Provider>
     </WeaponInfoContext.Provider>
   );
 }
