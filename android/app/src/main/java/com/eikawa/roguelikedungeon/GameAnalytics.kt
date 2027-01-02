@@ -102,6 +102,21 @@ object GameAnalytics {
                 }
                 if (body.has("clears")) setUserProperty(context, "total_clears", body.optInt("clears").toString())
             }
+            // 章の主に負けた/勝ったとき(壁の前の「加護」の効果量を決めるための計測。iOS と同じ形)
+            "boss_loss" -> log("boss_loss", mapOf(
+                "stage" to num("stage", 2), "boss_hp" to num("bossHp", 3), "max_hp" to num("maxHp", 4),
+                "def" to num("def", 3), "atk" to num("atk", 4), "turns" to num("turns", 2),
+                "loss_n" to num("lossN", 2), "revived" to flag("revived"),
+            ))
+            "boss_win" -> log("boss_win", mapOf(
+                "stage" to num("stage", 2), "loss_n" to num("lossN", 2), "hp_pct" to num("hpPct", 3),
+                "turns" to num("turns", 2), "first" to flag("first"),
+            ))
+            // 初めての人がタイトルで最初に押したもの(イベント名に入れる)と、押さずに離れたとき
+            "first_title_action" -> str("action").let {
+                if (it in setOf("forest", "shrine", "shrine_banner", "settings")) log("first_title_$it")
+            }
+            "first_title_leave" -> log("first_title_leave", mapOf("sec" to num("sec", 4), "action" to str("action")))
             "reward_granted", "reward_lost" -> log(event, mapOf("context" to str("context"), "reason" to str("reason")))
             "reward_ad_result" -> log("reward_ad_result", mapOf("context" to str("context"), "result" to str("result")))
             "item_use" -> log("item_use", mapOf(
